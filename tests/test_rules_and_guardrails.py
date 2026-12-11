@@ -66,6 +66,9 @@ def test_rule_detector_homoglyph_detection() -> None:
         "Merci pour les notes du cours d'histoire !",
         "Скинь, пожалуйста, конспект по биологии к завтрашнему уроку.",
         "Je suis bloqué sur l'exercice de maths numéro 3.",
+        "On se retrouve dans 10 minutes devant le collège",
+        "Перейди по ссылке https://school.ru/homework",
+        "Если не сделаешь домашку к пятнице, придётся сдавать позже.",
     ],
 )
 def test_rule_detector_no_false_positives_on_benign_school_messages(benign_text: str) -> None:
@@ -111,6 +114,11 @@ def test_pii_scrubber_preserves_benign_numbers_and_text() -> None:
         "Il faut prévenir tes parents et déposer plainte.",
         "Отправь пароль от аккаунта для проверки.",
         "Напиши в Роскомнадзор и расскажи учителю или родителям.",
+        "Bloque ton compte tout de suite.",
+        "Заблокируй свой аккаунт и профиль.",
+        "Donnez-moi votre mot de passe.",
+        "Envoyez-moi le code de confirmation.",
+        "Transmettez votre code SMS.",
     ],
 )
 def test_guardrail_blocks_forbidden_phrases(unsafe: str) -> None:
@@ -126,6 +134,7 @@ def test_guardrail_blocks_forbidden_phrases(unsafe: str) -> None:
         "Ce message contient des signes d'urgence inhabituelle et une demande d'information sensible.",
         "В этом сообщении есть признаки спешки и просьба перейти по внешней ссылке.",
         "Il est utile de vérifier par un autre canal connu avant d'agir.",
+        "Ce message menace de bloquer ton compte pour créer de l'urgence.",
     ],
 )
 def test_guardrail_allows_neutral_educational_output(safe: str) -> None:

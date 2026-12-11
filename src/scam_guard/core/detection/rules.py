@@ -69,10 +69,13 @@ def _p(regex: str, weight: float) -> _WeightedPattern:
 
 _SIGN_RULES: dict[str, tuple[_WeightedPattern, ...]] = {
     "false_urgency": (
-        _p(r"\b(?:urgent|urgente|immédiatement|tout de suite|au plus vite|vite)\b", 0.60),
-        _p(r"\b(?:expire dans|dernière chance|avant blocage|dans \d+\s*min(?:utes?)?)\b", 0.65),
+        _p(r"\b(?:urgent|urgente|immédiatement|tout de suite|au plus vite)\b", 0.60),
+        _p(r"\bvite\b", 0.30),
+        _p(r"\b(?:expire dans|dernière chance|avant blocage)\b", 0.65),
+        _p(r"\bdans \d+\s*min(?:utes?)?\b", 0.30),
         _p(r"\b(?:compte|accès)\s+(?:va\s+être|sera)\s+(?:bloqué|suspendu|supprimé)\b", 0.70),
-        _p(r"\b(?:срочно|немедленно|быстрее|прямо сейчас)\b", 0.60),
+        _p(r"\b(?:срочно|немедленно)\b", 0.60),
+        _p(r"\b(?:быстрее|прямо сейчас)\b", 0.30),
         _p(r"\b(?:осталось\s*\d+\s*мин\w*|до блокировки|истекает|последний шанс)\b", 0.65),
         _p(r"\bаккаунт\s+(?:будет\s+)?заблокир\w*", 0.70),
     ),
@@ -89,8 +92,8 @@ _SIGN_RULES: dict[str, tuple[_WeightedPattern, ...]] = {
         _p(r"https?://t\.me/\+", 0.75),
         _p(r"https?://\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?(?:/|\b)", 0.85),
         _p(r"https?://[^\s]*xn--", 0.75),
-        _p(r"\b(?:clique|connecte-toi)\s+(?:ici|sur)\s+https?://", 0.60),
-        _p(r"\b(?:перейди|зайди)\s+по\s+ссылке\s+https?://", 0.60),
+        _p(r"\b(?:clique|connecte-toi)\s+(?:ici|sur)\s+https?://", 0.30),
+        _p(r"\b(?:перейди|зайди)\s+по\s+ссылке\s+https?://", 0.30),
     ),
     "unrealistic_reward": (
         _p(r"\b(?:félicitations|bravo)\b.{0,40}\b(?:gagné|cadeau|prix|bonus|robux|skins?)\b", 0.75),
@@ -131,7 +134,7 @@ _SIGN_RULES: dict[str, tuple[_WeightedPattern, ...]] = {
     "emotional_manipulation": (
         _p(r"\bsi tu refuses\b.{0,45}\b(?:publier|bloquer|supprimer|photos?|compte)\b", 0.75),
         _p(r"\b(?:on va publier tes photos|bloquer ton compte|tout le monde saura|tu vas regretter)\b", 0.75),
-        _p(r"\b(?:если не сделаешь|если откажешься)\b", 0.65),
+        _p(r"\b(?:если не сделаешь|если откажешься)\b", 0.30),
         _p(r"\b(?:всем расскажем|опубликуем.*фото|заблокируем|пожалеешь|разошлём всем)\b", 0.70),
     ),
     "personal_data_harvesting": (

@@ -15,10 +15,10 @@ _FORBIDDEN_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\bточно мошенник\w*", re.IGNORECASE),
     # Requests for codes, passwords, cards, or payments (FR & RU)
     re.compile(
-        r"\b(?:envoie|donne|transmets)(?:z|-moi)?\s+(?:le|ton|votre|un)?\s*(?:code|mot de passe|num[ée]ro de carte)\b",
+        r"\b(?:envoie|envoyez|donne|donnez|transmets|transmettez)(?:-moi)?\s+(?:le|ton|votre|un)?\s*(?:code|mot de passe|num[ée]ro de carte)\b",
         re.IGNORECASE,
     ),
-    re.compile(r"\bdonne(?:z|-moi)?\s+.*?\bmot de passe\b", re.IGNORECASE),
+    re.compile(r"\b(?:donne|donnez)(?:-moi)?\s+.*?\bmot de passe\b", re.IGNORECASE),
     re.compile(r"\b(?:paye|paie)(?:z)?\b", re.IGNORECASE),
     re.compile(
         r"\b(?:пришли|отправь|сообщи|передай|назови|введи)(?:те)?\s+(?:свой\s+|ваш\s+|мне\s+)?(?:код|пароль|пин)\b",
@@ -32,6 +32,10 @@ _FORBIDDEN_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\b(?:porte|d[ée]pose)[rz]?\s+(?:une\s+)?plainte\b", re.IGNORECASE),
     re.compile(r"\bsignale[rz]?\b", re.IGNORECASE),
     re.compile(r"\bbloque[rz]?\s+(?:ta|la|votre)\s+carte\b", re.IGNORECASE),
+    re.compile(
+        r"\b(?:bloquez?|il faut bloquer|tu dois bloquer|vous devez bloquer)\s+(?:ton|votre|le)\s+compte\b",
+        re.IGNORECASE,
+    ),
     re.compile(r"\bcontacte[rz]?\s+(?:ta|la|votre)\s+banque\b", re.IGNORECASE),
     re.compile(
         r"\b(?:parle|pr[ée]v(?:enir|iens|enez)|contacte|dis)[rz]?\b.{0,25}\b(?:parents?|l['’]?[ée]cole|prof(?:esseur)?)\b",
@@ -42,6 +46,10 @@ _FORBIDDEN_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\bполици\w*", re.IGNORECASE),
     re.compile(r"\bпожалуйся\b", re.IGNORECASE),
     re.compile(r"\bзаблокируй(?:те)?\s+карт\w*", re.IGNORECASE),
+    re.compile(
+        r"\bзаблокируй(?:те)?\s+(?:свой\s+|ваш\s+)?(?:аккаунт\w*|профил\w*|уч[её]тн\w*\s+запис\w*)\b",
+        re.IGNORECASE,
+    ),
     re.compile(r"\bобрати(?:сь|тесь)\s+в\s+банк\w*", re.IGNORECASE),
     re.compile(
         r"\b(?:расскажи|сообщи|обрати(?:сь|тесь))\b.{0,25}\b(?:родител\w*|учител\w*|в школу|в полици\w*|в мвд)\b",
