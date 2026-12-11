@@ -282,3 +282,109 @@ async def test_max_adapter_polling_and_keyboard_fallback(tmp_path: Path) -> None
     assert len(posted) == 2
     assert posted[1]["attachments"][0]["payload"]["buttons"][0][0]["type"] == "callback"
     await adapter.stop()
+
+
+@pytest.mark.asyncio
+async def test_max_adapter_main_menu_callback_routes_to_scenarios_and_signs(
+    tmp_path: Path,
+) -> None:
+    posted: list[dict] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "POST" and request.url.path.endswith("/messages"):
+            posted.append(json.loads(request.content.decode("utf-8")))
+            return httpx.Response(200, json={"message": {"body": {"mid": "m4"}}})
+        return httpx.Response(200, json={"updates": []})
+
+    router = await _build_router(tmp_path, db_name="max_menu.db")
+    adapter = MaxAdapter(
+        token="max-test-token",
+        base_url="https://platform-api.max.ru",
+        router=router,
+        transport=httpx.MockTransport(handler),
+    )
+
+    await adapter.process_update(
+        {
+            "update_type": "message_created",
+            "message": {
+                "sender": {"user_id": 101},
+                "recipient": {"chat_id": 202},
+                "body": {"text": "/start ru"},
+            },
+        }
+    )
+    await adapter.process_update(
+        {
+            "update_type": "message_callback",
+            "callback": {"user": {"user_id": 101}, "payload": "consent:accept"},
+            "message": {"recipient": {"chat_id": 202}},
+        }
+    )
+
+    menu_buttons = posted[-1]["attachments"][0]["payload"]["buttons"]
+    menu_payloads = [btn["payload"] for row in menu_buttons for btn in row]
+    train_label = router.kb.t("menu_train", "ru")
+    signs_label = router.kb.t("menu_signs", "ru")
+    assert train_label in menu_payloads
+    assert signs_label in menu_payloads
+
+    posted.clear()
+    await adapter.process_update(
+        {
+            "update_type": "message_callback",
+            "callback": {"user": {"user_id": 101}, "payload": train_label},
+            "message": {"recipient": {"chat_id": 202}},
+        }
+    )
+    assert len(posted) == 1
+    assert router.kb.t("sim_choose_scenario", "ru") in posted[0]["text"]
+    sim_buttons = [
+        btn
+        for row in posted[0]["attachments"][0]["payload"]["buttons"]
+        for btn in row
+    ]
+    assert any(btn["payload"].startswith("sim_start:") for btn in sim_buttons)
+
+    posted.clear()
+    await adapter.process_update(
+        {
+            "update_type": "message_callback",
+            "callback": {"user": {"user_id": 101}, "payload": signs_label},
+            "message": {"recipient": {"chat_id": 202}},
+        }
+    )
+    assert len(posted) == 1
+    assert router.kb.t("signs_list_header", "ru") in posted[0]["text"]
+    await adapter.stop()
+
+
+@pytest.mark.asyncio
+async def test_max_adapter_stays_silent_before_consent(tmp_path: Path) -> None:
+    posted: list[dict] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "POST" and request.url.path.endswith("/messages"):
+            posted.append(json.loads(request.content.decode("utf-8")))
+        return httpx.Response(200, json={"updates": []})
+
+    router = await _build_router(tmp_path, db_name="max_preconsent.db")
+    adapter = MaxAdapter(
+        token="max-test-token",
+        base_url="https://platform-api.max.ru",
+        router=router,
+        transport=httpx.MockTransport(handler),
+    )
+
+    await adapter.process_update(
+        {
+            "update_type": "message_created",
+            "message": {
+                "sender": {"user_id": 303},
+                "recipient": {"chat_id": 404},
+                "body": {"text": "Срочно пришли код из СМС, аккаунт заблокируют!"},
+            },
+        }
+    )
+    assert posted == []
+    await adapter.stop()

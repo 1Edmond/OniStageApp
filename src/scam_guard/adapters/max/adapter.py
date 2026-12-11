@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
-from typing import Any
+from typing import Any, cast
 
 import httpx
 
@@ -38,6 +38,11 @@ class MaxAdapter:
         self._client = MaxBotClient(token=token, base_url=base_url, transport=transport)
         self._polling_task: asyncio.Task[None] | None = None
         self._running = False
+        self._menu_labels: set[str] = {
+            self._router.kb.t(key, cast(Language, lang))
+            for lang in ("fr", "ru")
+            for key in ("menu_train", "menu_signs", "menu_settings")
+        }
 
     async def start(self) -> None:
         """Start background long-polling for MAX updates."""
@@ -109,8 +114,7 @@ class MaxAdapter:
                 logger.warning("max_polling_update_error")
                 await asyncio.sleep(0.1)
 
-    @staticmethod
-    def _update_to_event(raw_update: dict[str, Any]) -> IncomingEvent | None:
+    def _update_to_event(self, raw_update: dict[str, Any]) -> IncomingEvent | None:
         update_type = raw_update.get("update_type")
         if update_type == "message_created":
             msg = raw_update.get("message") or {}
@@ -150,12 +154,23 @@ class MaxAdapter:
             if user_id is None or chat_id is None or payload is None:
                 return None
 
+            payload_str = str(payload)
+            is_group = recipient.get("chat_type") == "chat"
+            if payload_str in self._menu_labels and not is_group:
+                return IncomingEvent(
+                    platform="max",
+                    raw_user_id=str(user_id),
+                    raw_chat_id=str(chat_id),
+                    is_group=False,
+                    text=payload_str,
+                )
+
             return IncomingEvent(
                 platform="max",
                 raw_user_id=str(user_id),
                 raw_chat_id=str(chat_id),
-                is_group=recipient.get("chat_type") == "chat",
-                callback_data=str(payload),
+                is_group=is_group,
+                callback_data=payload_str,
             )
 
         return None
