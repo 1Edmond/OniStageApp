@@ -110,3 +110,86 @@ def test_configured_app_starts_and_stops_conditional_adapters(tmp_path, monkeypa
 
     assert "stop:telegram" in events
     assert "stop:max" in events
+
+
+def test_lifespan_stops_started_adapters_when_second_adapter_start_fails(tmp_path, monkeypatch):
+    events: list[str] = []
+
+    class _FakeAdapter:
+        def __init__(self, name: str, *, fail_start: bool = False) -> None:
+            self.name = name
+            self.fail_start = fail_start
+
+        async def start(self) -> None:
+            events.append(f"start:{self.name}")
+            if self.fail_start:
+                raise RuntimeError("start failed")
+
+        async def stop(self) -> None:
+            events.append(f"stop:{self.name}")
+
+    monkeypatch.setattr(
+        "scam_guard.main.TelegramAdapter",
+        lambda **kwargs: _FakeAdapter("telegram"),
+    )
+    monkeypatch.setattr(
+        "scam_guard.main.MaxAdapter",
+        lambda **kwargs: _FakeAdapter("max", fail_start=True),
+    )
+
+    settings = Settings(
+        privacy_secret_salt="test-salt-start-fail",
+        database_path=tmp_path / "main5.db",
+        ml_model_path=tmp_path / "missing-model.joblib",
+        telegram_bot_token="tg-token",
+        max_bot_token="max-token",
+        _env_file=None,
+    )
+    app = create_configured_app(settings, train_if_missing=False)
+    with pytest.raises(RuntimeError, match="start failed"), TestClient(app):
+        pass
+
+    assert "start:telegram" in events
+    assert "stop:telegram" in events
+    assert "stop:max" in events
+
+
+def test_lifespan_stops_remaining_adapters_when_first_adapter_stop_fails(tmp_path, monkeypatch):
+    events: list[str] = []
+
+    class _FakeAdapter:
+        def __init__(self, name: str, *, fail_stop: bool = False) -> None:
+            self.name = name
+            self.fail_stop = fail_stop
+
+        async def start(self) -> None:
+            events.append(f"start:{self.name}")
+
+        async def stop(self) -> None:
+            events.append(f"stop:{self.name}")
+            if self.fail_stop:
+                raise RuntimeError("stop failed")
+
+    monkeypatch.setattr(
+        "scam_guard.main.TelegramAdapter",
+        lambda **kwargs: _FakeAdapter("telegram", fail_stop=True),
+    )
+    monkeypatch.setattr(
+        "scam_guard.main.MaxAdapter",
+        lambda **kwargs: _FakeAdapter("max"),
+    )
+
+    settings = Settings(
+        privacy_secret_salt="test-salt-stop-fail",
+        database_path=tmp_path / "main6.db",
+        ml_model_path=tmp_path / "missing-model.joblib",
+        telegram_bot_token="tg-token",
+        max_bot_token="max-token",
+        _env_file=None,
+    )
+    app = create_configured_app(settings, train_if_missing=False)
+    with TestClient(app) as client:
+        assert client.get("/api/v1/health").status_code == 200
+
+    assert "stop:telegram" in events
+    assert "stop:max" in events

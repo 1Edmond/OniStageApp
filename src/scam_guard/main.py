@@ -118,20 +118,27 @@ def create_configured_app(
         active_adapters.append("max")
 
     scheduler = ReminderScheduler(service=service, adapters=adapters)
+    app_logger = logging.getLogger("scam_guard.main")
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         await repo.init()
-        if adapters:
-            for adapter in adapters.values():
-                await adapter.start()
-            await scheduler.start()
         try:
+            if adapters:
+                for adapter in adapters.values():
+                    await adapter.start()
+                await scheduler.start()
             yield
         finally:
-            await scheduler.stop()
-            for adapter in adapters.values():
-                await adapter.stop()
+            try:
+                await scheduler.stop()
+            except Exception:
+                app_logger.exception("scheduler_stop_failed")
+            for platform, adapter in adapters.items():
+                try:
+                    await adapter.stop()
+                except Exception:
+                    app_logger.exception("adapter_stop_failed platform=%s", platform)
 
     return create_app(
         service=service,

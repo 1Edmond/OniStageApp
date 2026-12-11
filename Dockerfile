@@ -9,7 +9,7 @@ RUN python -m venv /opt/venv \
     && /opt/venv/bin/pip install --no-cache-dir --upgrade pip \
     && /opt/venv/bin/pip install --no-cache-dir . \
     && /opt/venv/bin/python -m scam_guard.core.detection.train_ml --output /build/src/scam_guard/core/detection/model.joblib \
-    && /opt/venv/bin/pip install --no-cache-dir --no-deps --no-build-isolation .
+    && /opt/venv/bin/pip install --no-cache-dir --no-deps --force-reinstall .
 
 
 FROM python:3.12-slim AS runtime
