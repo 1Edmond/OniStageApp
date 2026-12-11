@@ -32,6 +32,12 @@ class PrivacyLogFilter(logging.Filter):
             rendered = str(record.msg)
         record.msg = sanitize_log_text(rendered)
         record.args = None
+        if record.exc_info and not record.exc_text:
+            if isinstance(record.exc_info, tuple) and not any(record.exc_info):
+                record.exc_info = None
+            else:
+                record.exc_text = logging.Formatter().formatException(record.exc_info)
+                record.exc_info = None
         if record.exc_text:
             record.exc_text = sanitize_log_text(record.exc_text)
         return True

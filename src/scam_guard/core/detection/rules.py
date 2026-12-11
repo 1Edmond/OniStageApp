@@ -147,7 +147,8 @@ _SIGN_RULES: dict[str, tuple[_WeightedPattern, ...]] = {
         _p(r"\b(?:écris|parle|contacte|rejoins)-?moi\b.{0,35}\b(?:autre appli|hors du chat|en privé)\b", 0.75),
         _p(r"\b(?:hors du chat|autre appli privée|installe (?:cette |l['’])?appli(?:cation)?)\b", 0.70),
         _p(r"\bпереходи в другой мессенджер\b", 0.75),
-        _p(r"\b(?:установи приложение|скачай приложение|переходи в личку|в другой чат)\b", 0.65),
+        _p(r"\b(?:переходи в личку|в другой чат)\b", 0.35),
+        _p(r"\b(?:скачай|установи)\s+приложение\b", 0.35),
     ),
     "too_good_job_or_task": (
         _p(r"\bgagne\s+\d+\s*(?:euros?|€|roubles?)\s+par jour\b", 0.75),

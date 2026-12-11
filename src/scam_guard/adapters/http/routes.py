@@ -54,7 +54,15 @@ def build_api_router(
             Header(alias="X-Telegram-Init-Data"),
         ] = None,
     ) -> dict[str, str] | None:
-        if not settings.allow_anonymous_webapp and settings.telegram_bot_token:
+        if not settings.allow_anonymous_webapp:
+            if not settings.telegram_bot_token or not settings.telegram_bot_token.strip():
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail=(
+                        "Telegram authentication is not configured; "
+                        "set TELEGRAM_BOT_TOKEN or ALLOW_ANONYMOUS_WEBAPP=true"
+                    ),
+                )
             if not x_telegram_init_data:
                 raise HTTPException(
                     status_code=status.HTTP_401_UNAUTHORIZED,
@@ -63,7 +71,7 @@ def build_api_router(
             try:
                 return verify_telegram_init_data(
                     x_telegram_init_data,
-                    settings.telegram_bot_token,
+                    settings.telegram_bot_token.strip(),
                 )
             except InitDataError as exc:
                 raise HTTPException(

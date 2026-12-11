@@ -1,3 +1,4 @@
+import io
 import logging
 import sqlite3
 from pathlib import Path
@@ -79,6 +80,54 @@ def test_privacy_log_filter_masks_args_usernames_cards_and_kv():
     assert "donne moi le code" not in rendered
     assert "4276 1234 5678 9012" not in rendered
     assert "9012" not in rendered
+
+
+def test_privacy_log_filter_masks_pii_in_exception_traceback():
+    stream = io.StringIO()
+    handler = logging.StreamHandler(stream)
+    handler.setFormatter(logging.Formatter("%(levelname)s %(message)s"))
+    handler.addFilter(PrivacyLogFilter())
+
+    logger = logging.getLogger("scam_guard.test.exc_privacy")
+    logger.handlers = [handler]
+    logger.setLevel(logging.INFO)
+    logger.propagate = False
+
+    payload = (
+        "User +79991234567 email test@example.com handle @teen_user "
+        "chat_id=987654321 text='secret_payload_xyz'"
+    )
+    try:
+        raise ValueError(payload)
+    except ValueError:
+        logger.warning("Failed processing request", exc_info=True)
+
+    output = stream.getvalue()
+    assert "Traceback (most recent call last):" in output
+    assert "ValueError:" in output
+    assert "+79991234567" not in output
+    assert "test@example.com" not in output
+    assert "@teen_user" not in output
+    assert "987654321" not in output
+    assert "secret_payload_xyz" not in output
+    assert "[REDACTED_PHONE]" in output
+    assert "[REDACTED_EMAIL]" in output
+    assert "[REDACTED_HANDLE]" in output
+    assert "[REDACTED]" in output
+
+    # Empty exc_info tuple (as produced when exc_info=True outside an active except) must stay clean
+    empty_exc_record = logging.LogRecord(
+        name="scam_guard",
+        level=logging.INFO,
+        pathname=__file__,
+        lineno=1,
+        msg="No active exception",
+        args=(),
+        exc_info=(None, None, None),
+    )
+    assert PrivacyLogFilter().filter(empty_exc_record) is True
+    assert empty_exc_record.exc_info is None
+    assert "NoneType" not in handler.format(empty_exc_record)
 
 
 @pytest.mark.asyncio

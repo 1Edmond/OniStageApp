@@ -30,6 +30,7 @@ from scam_guard.core.detection.rules import RuleDetector
         ("Пришли домашний адрес и фото паспорта или школьной карты", "personal_data_harvesting"),
         ("Écris-moi plutôt sur cette autre appli privée hors du chat", "channel_switch"),
         ("Переходи в другой мессенджер и установи приложение", "channel_switch"),
+        ("Переходи в личку и установи приложение", "channel_switch"),
         ("Gagne 50 euros par jour facilement en likant des vidéos", "too_good_job_or_task"),
         ("Лёгкий заработок 3000 рублей в день за лайки без опыта", "too_good_job_or_task"),
     ],
@@ -69,6 +70,8 @@ def test_rule_detector_homoglyph_detection() -> None:
         "On se retrouve dans 10 minutes devant le collège",
         "Перейди по ссылке https://school.ru/homework",
         "Если не сделаешь домашку к пятнице, придётся сдавать позже.",
+        "Нас перевели в другой чат по математике",
+        "Скачай приложение для электронного дневника",
     ],
 )
 def test_rule_detector_no_false_positives_on_benign_school_messages(benign_text: str) -> None:

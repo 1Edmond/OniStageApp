@@ -29,6 +29,14 @@ def test_settings_fails_fast_when_salt_whitespace_or_prod_placeholder():
     with pytest.raises(ValueError, match="PRIVACY_SECRET_SALT"):
         prod_settings.validate_runtime()
 
+    prod_whitespace_case = Settings(
+        app_env=" Production ",
+        privacy_secret_salt="change-me-use-a-long-random-secret-salt",
+        _env_file=None,
+    )
+    with pytest.raises(ValueError, match="PRIVACY_SECRET_SALT"):
+        prod_whitespace_case.validate_runtime()
+
 
 def test_settings_accepts_valid_salt():
     settings = Settings(privacy_secret_salt="super-secret-salt-value-1234", _env_file=None)

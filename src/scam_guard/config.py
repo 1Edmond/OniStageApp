@@ -45,7 +45,7 @@ class Settings(BaseSettings):
             raise ValueError(
                 "PRIVACY_SECRET_SALT must be set and non-empty for 152-FZ pseudonymization."
             )
-        if self.app_env == "production" and "change-me" in self.privacy_secret_salt:
+        if self.app_env.strip().lower() == "production" and "change-me" in self.privacy_secret_salt:
             raise ValueError(
                 "PRIVACY_SECRET_SALT must not use the default placeholder in production."
             )

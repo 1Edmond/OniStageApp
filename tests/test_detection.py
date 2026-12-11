@@ -44,6 +44,7 @@ async def test_benign_school_messages_stay_silent(trained_model_path: Path) -> N
         ("ru", "Встречаемся после уроков в 15:00 возле библиотеки."),
         ("ru", "Если не сделаешь домашку к пятнице, сдашь позже."),
         ("ru", "Перейди по ссылке https://school.ru/homework"),
+        ("ru", "Нас перевели в другой чат по математике"),
         ("fr", ""),
         ("fr", "   "),
         ("ru", "👍📚"),

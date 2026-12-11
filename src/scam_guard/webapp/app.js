@@ -220,6 +220,28 @@
     });
   }
 
+  function createBackToListButton(copy) {
+    const backBtn = createEl("button", "secondary-btn", copy.backToList);
+    backBtn.type = "button";
+    backBtn.addEventListener("click", () => {
+      state.simulation = null;
+      renderSimulationStage();
+    });
+    return backBtn;
+  }
+
+  function renderSimulationError() {
+    const copy = t();
+    els.scenarioList.classList.add("hidden");
+    els.simulatorStage.classList.remove("hidden");
+    els.simulatorStage.innerHTML = "";
+    els.simulatorStage.appendChild(createEl("div", "feedback-box", copy.errorGeneric));
+    const actions = createEl("div", "actions-row");
+    actions.style.marginTop = "14px";
+    actions.appendChild(createBackToListButton(copy));
+    els.simulatorStage.appendChild(actions);
+  }
+
   function renderSimulationStage() {
     const copy = t();
     const sim = state.simulation;
@@ -266,15 +288,8 @@
       replayBtn.type = "button";
       replayBtn.addEventListener("click", () => startScenario(sim.scenarioId));
 
-      const backBtn = createEl("button", "secondary-btn", copy.backToList);
-      backBtn.type = "button";
-      backBtn.addEventListener("click", () => {
-        state.simulation = null;
-        renderSimulationStage();
-      });
-
       actions.appendChild(replayBtn);
-      actions.appendChild(backBtn);
+      actions.appendChild(createBackToListButton(copy));
       els.simulatorStage.appendChild(actions);
       return;
     }
@@ -296,13 +311,7 @@
 
     const navRow = createEl("div", "actions-row");
     navRow.style.marginTop = "14px";
-    const backBtn = createEl("button", "secondary-btn", copy.backToList);
-    backBtn.type = "button";
-    backBtn.addEventListener("click", () => {
-      state.simulation = null;
-      renderSimulationStage();
-    });
-    navRow.appendChild(backBtn);
+    navRow.appendChild(createBackToListButton(copy));
     els.simulatorStage.appendChild(navRow);
   }
 
@@ -316,12 +325,15 @@
       state.simulation = Object.assign({ scenarioId }, data);
       renderSimulationStage();
     } catch (_err) {
-      els.simulatorStage.classList.remove("hidden");
-      els.simulatorStage.textContent = t().errorGeneric;
+      renderSimulationError();
     }
   }
 
   async function submitChoice(sessionId, choiceId) {
+    const choiceButtons = els.simulatorStage.querySelectorAll(".choice-btn");
+    choiceButtons.forEach((btn) => {
+      btn.disabled = true;
+    });
     try {
       const scenarioId = state.simulation ? state.simulation.scenarioId : "";
       const data = await apiFetch("/api/v1/simulator/answer", {
@@ -331,8 +343,10 @@
       state.simulation = Object.assign({ scenarioId }, data);
       renderSimulationStage();
     } catch (_err) {
-      els.simulatorStage.classList.remove("hidden");
-      els.simulatorStage.textContent = t().errorGeneric;
+      choiceButtons.forEach((btn) => {
+        btn.disabled = false;
+      });
+      renderSimulationError();
     }
   }
 
@@ -434,15 +448,18 @@
       renderScenarioList();
       renderSigns();
     } catch (_err) {
+      const errorMsg = t().errorGeneric;
       els.scenarioList.innerHTML = "";
-      els.scenarioList.appendChild(createEl("div", "card", t().errorGeneric));
+      els.scenarioList.appendChild(createEl("div", "card", errorMsg));
+      els.signsList.innerHTML = "";
+      els.signsList.appendChild(createEl("div", "card", errorMsg));
     }
   }
 
   document.querySelectorAll(".lang-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const nextLang = btn.dataset.lang;
-      if (nextLang !== "fr" && nextLang !== "ru" || nextLang === state.lang) {
+      if ((nextLang !== "fr" && nextLang !== "ru") || nextLang === state.lang) {
         return;
       }
       state.lang = nextLang;

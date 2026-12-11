@@ -1,6 +1,8 @@
 import hashlib
 import hmac
+import shutil
 import sqlite3
+import subprocess
 import time
 from pathlib import Path
 from urllib.parse import urlencode
@@ -240,9 +242,298 @@ async def test_analyze_allows_anonymous_when_configured(tmp_path: Path):
         assert resp.json()["silence"] is True
 
 
+@pytest.mark.asyncio
+async def test_analyze_fails_closed_when_bot_token_missing_and_anonymous_disabled(tmp_path: Path):
+    service = await _make_service(tmp_path / "fail_closed.db")
+    for token in (None, "", "   "):
+        settings = Settings(
+            privacy_secret_salt="api-salt",
+            telegram_bot_token=token,
+            allow_anonymous_webapp=False,
+            _env_file=None,
+        )
+        app = create_app(service=service, settings=settings)
+
+        with TestClient(app) as client:
+            resp = client.post(
+                "/api/v1/analyze",
+                json={"text": "Salut", "lang": "fr"},
+                headers={"X-Telegram-Init-Data": "hash=fake&auth_date=9999999999"},
+            )
+            assert resp.status_code == 401
+            assert (
+                resp.json()["detail"]
+                == "Telegram authentication is not configured; set TELEGRAM_BOT_TOKEN or ALLOW_ANONYMOUS_WEBAPP=true"
+            )
+
+
 def test_webapp_static_copy_respects_guardrails():
     webapp_dir = Path("src/scam_guard/webapp")
     guardrails = GuardrailFilter()
     for filename in ("index.html", "app.js"):
         content = (webapp_dir / filename).read_text(encoding="utf-8")
         assert guardrails.is_safe(content), f"Guardrail violation detected in {filename}"
+
+
+def test_webapp_simulator_double_tap_and_error_recovery():
+    node_bin = shutil.which("node")
+    if node_bin is None:
+        pytest.skip("node binary not available")
+
+    app_js_path = Path("src/scam_guard/webapp/app.js").resolve()
+    harness = r"""
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+
+class ClassList {
+  constructor(el) {
+    this.el = el;
+    this.set = new Set();
+  }
+  add(...tokens) { tokens.forEach((t) => this.set.add(t)); }
+  remove(...tokens) { tokens.forEach((t) => this.set.delete(t)); }
+  toggle(token, force) {
+    if (force === undefined) {
+      if (this.set.has(token)) { this.set.delete(token); return false; }
+      this.set.add(token); return true;
+    }
+    if (force) { this.set.add(token); } else { this.set.delete(token); }
+    return Boolean(force);
+  }
+  contains(token) { return this.set.has(token); }
+}
+
+class FakeElement {
+  constructor(tag, id = "") {
+    this.tagName = tag.toUpperCase();
+    this.id = id;
+    this._className = "";
+    this.classList = new ClassList(this);
+    this.children = [];
+    this.listeners = {};
+    this.attributes = {};
+    this.dataset = {};
+    this.style = {};
+    this.disabled = false;
+    this.hidden = false;
+    this.type = "";
+    this.value = "";
+    this.placeholder = "";
+    this._text = "";
+  }
+  set className(val) {
+    this._className = val || "";
+    this.classList.set = new Set(this._className.split(/\s+/).filter(Boolean));
+  }
+  get className() {
+    return Array.from(this.classList.set).join(" ");
+  }
+  set textContent(val) {
+    this.children = [];
+    this._text = val === undefined || val === null ? "" : String(val);
+  }
+  get textContent() {
+    if (this.children.length === 0) return this._text;
+    return this._text + this.children.map((c) => c.textContent).join("");
+  }
+  set innerHTML(val) {
+    if (val === "") {
+      this.children = [];
+      this._text = "";
+    }
+  }
+  get innerHTML() {
+    return this.textContent;
+  }
+  appendChild(child) {
+    this.children.push(child);
+    return child;
+  }
+  addEventListener(evt, fn) {
+    if (!this.listeners[evt]) this.listeners[evt] = [];
+    this.listeners[evt].push(fn);
+  }
+  setAttribute(k, v) { this.attributes[k] = v; }
+  click() {
+    (this.listeners.click || []).forEach((fn) => fn());
+  }
+  querySelectorAll(selector) {
+    const cls = selector.startsWith(".") ? selector.slice(1) : selector;
+    const out = [];
+    const walk = (node) => {
+      for (const ch of node.children) {
+        if (ch.classList.contains(cls)) out.push(ch);
+        walk(ch);
+      }
+    };
+    walk(this);
+    return out;
+  }
+}
+
+const byId = {};
+[
+  "app-subtitle", "tab-label-simulator", "tab-label-analyze", "tab-label-signs",
+  "panel-simulator", "panel-analyze", "panel-signs",
+  "simulator-intro", "scenario-list", "simulator-stage",
+  "analyze-heading", "analyze-hint", "analyze-input", "analyze-submit",
+  "analyze-clear", "analyze-privacy", "analyze-result",
+  "signs-intro", "signs-list",
+].forEach((id) => {
+  byId[id] = new FakeElement("div", id);
+});
+byId["simulator-stage"].classList.add("hidden");
+
+const langBtns = ["fr", "ru", "en"].map((lang) => {
+  const b = new FakeElement("button");
+  b.className = "lang-btn";
+  b.dataset.lang = lang;
+  return b;
+});
+const tabBtns = ["simulator", "analyze", "signs"].map((tab) => {
+  const b = new FakeElement("button");
+  b.className = "tab-btn";
+  b.dataset.tab = tab;
+  return b;
+});
+
+const fetchQueue = [];
+const fetchCalls = [];
+function fakeFetch(url, options) {
+  fetchCalls.push({ url, options });
+  if (fetchQueue.length === 0) {
+    return Promise.reject(new Error("Unexpected fetch: " + url));
+  }
+  const next = fetchQueue.shift();
+  return typeof next === "function" ? next(url, options) : next;
+}
+
+const document = {
+  documentElement: { lang: "fr" },
+  getElementById: (id) => byId[id] || null,
+  createElement: (tag) => new FakeElement(tag),
+  querySelectorAll: (sel) => {
+    if (sel === ".lang-btn") return langBtns;
+    if (sel === ".tab-btn") return tabBtns;
+    return [];
+  },
+};
+
+async function flush() {
+  for (let i = 0; i < 8; i += 1) {
+    await new Promise((r) => setTimeout(r, 0));
+  }
+}
+
+const okJson = (data) => Promise.resolve({ ok: true, status: 200, json: async () => data });
+const errResp = (status) => Promise.resolve({ ok: false, status, json: async () => ({}) });
+
+// Initial loadCatalogs()
+fetchQueue.push(
+  okJson([{ id: "sc1", title: "Sc 1", description: "Desc", total_steps: 3 }]),
+  okJson([{
+    id: "false_urgency",
+    name: { fr: "U", ru: "U" },
+    short_explanation: { fr: "S", ru: "S" },
+    full_explanation: { fr: "F", ru: "F" },
+    recommended_scenario_id: "sc1",
+  }])
+);
+
+(async () => {
+  const code = fs.readFileSync(process.argv[1], "utf8");
+  vm.runInNewContext(code, {
+    window: {},
+    document,
+    fetch: fakeFetch,
+    Object, Array, String, Math, JSON, Error, Promise,
+  });
+  await flush();
+
+  const scenarioList = byId["scenario-list"];
+  const simulatorStage = byId["simulator-stage"];
+  const signsList = byId["signs-list"];
+
+  // 1. startScenario failure renders error + backToList button and recovers cleanly
+  fetchQueue.push(errResp(500));
+  const startBtn = scenarioList.querySelectorAll(".primary-btn")[0];
+  assert.ok(startBtn, "Expected start button");
+  startBtn.click();
+  await flush();
+
+  assert.equal(simulatorStage.classList.contains("hidden"), false);
+  assert.equal(scenarioList.classList.contains("hidden"), true);
+  assert.match(simulatorStage.textContent, /erreur/i);
+  const backAfterStartErr = simulatorStage.querySelectorAll(".secondary-btn")[0];
+  assert.ok(backAfterStartErr, "Expected backToList button on startScenario error");
+  assert.equal(backAfterStartErr.textContent, "Retour aux défis");
+  backAfterStartErr.click();
+  assert.equal(simulatorStage.classList.contains("hidden"), true);
+  assert.equal(scenarioList.classList.contains("hidden"), false);
+
+  // 2. submitChoice disables .choice-btn during flight, re-enables on error, shows backToList
+  fetchQueue.push(okJson({
+    session_id: "sess-1",
+    completed: false,
+    current_step: {
+      step_index: 0,
+      total_steps: 3,
+      speaker_message: "Salut",
+      choices: [
+        { id: "c1", label: "Choix 1" },
+        { id: "c2", label: "Choix 2" },
+      ],
+    },
+  }));
+  scenarioList.querySelectorAll(".primary-btn")[0].click();
+  await flush();
+
+  const choiceBtns = simulatorStage.querySelectorAll(".choice-btn");
+  assert.equal(choiceBtns.length, 2);
+  assert.equal(choiceBtns[0].disabled, false);
+  assert.equal(choiceBtns[1].disabled, false);
+
+  let rejectChoice;
+  fetchQueue.push(new Promise((_res, rej) => { rejectChoice = rej; }));
+  choiceBtns[0].click();
+  assert.equal(choiceBtns[0].disabled, true);
+  assert.equal(choiceBtns[1].disabled, true);
+
+  rejectChoice(new Error("network failure"));
+  await flush();
+
+  assert.equal(choiceBtns[0].disabled, false);
+  assert.equal(choiceBtns[1].disabled, false);
+  assert.equal(simulatorStage.classList.contains("hidden"), false);
+  assert.equal(scenarioList.classList.contains("hidden"), true);
+  assert.match(simulatorStage.textContent, /erreur/i);
+  const backAfterChoiceErr = simulatorStage.querySelectorAll(".secondary-btn")[0];
+  assert.ok(backAfterChoiceErr, "Expected backToList button on submitChoice error");
+  backAfterChoiceErr.click();
+  assert.equal(simulatorStage.classList.contains("hidden"), true);
+  assert.equal(scenarioList.classList.contains("hidden"), false);
+
+  // 3. Invalid language button ignored (parentheses check), valid RU loadCatalogs failure updates signsList
+  const callsBeforeInvalidLang = fetchCalls.length;
+  langBtns[2].click(); // "en"
+  assert.equal(fetchCalls.length, callsBeforeInvalidLang);
+  assert.equal(document.documentElement.lang, "fr");
+
+  fetchQueue.push(errResp(503), errResp(503));
+  langBtns[1].click(); // "ru"
+  await flush();
+  assert.match(scenarioList.textContent, /Не удалось выполнить запрос к серверу/);
+  assert.match(signsList.textContent, /Не удалось выполнить запрос к серверу/);
+})().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
+"""
+    proc = subprocess.run(
+        [node_bin, "-e", harness, str(app_js_path)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, f"Node test failed:\nSTDOUT:{proc.stdout}\nSTDERR:{proc.stderr}"

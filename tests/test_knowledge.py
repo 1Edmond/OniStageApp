@@ -218,3 +218,11 @@ def test_knowledge_base_raises_key_error_for_unknown_lookups():
         kb.get_scenario("unknown_scenario")
     with pytest.raises(KeyError):
         kb.t("unknown_key", "fr")
+
+
+def test_fake_school_admin_fr_label_uses_habituel_not_habitue():
+    kb = load_knowledge_base()
+    scenario = kb.get_scenario("fake_school_admin")
+    fr_labels = [c.label["fr"] for c in scenario.steps[0].choices]
+    assert any("portail officiel habituel" in lbl for lbl in fr_labels)
+    assert all("habitué" not in lbl for lbl in fr_labels)

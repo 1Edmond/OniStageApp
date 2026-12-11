@@ -367,7 +367,7 @@ scenarios:
         choices:
           - id: c1_safe
             label:
-              fr: "Je consulte directement le portail officiel habitué sans répondre ici."
+              fr: "Je consulte directement le portail officiel habituel sans répondre ici."
               ru: "Захожу на привычный официальный портал напрямую и не отвечаю здесь."
             is_safe: true
             feedback:
