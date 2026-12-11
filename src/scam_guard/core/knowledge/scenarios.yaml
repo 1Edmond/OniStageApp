@@ -1,0 +1,699 @@
+scenarios:
+  - id: free_game_gift
+    title:
+      fr: "Cadeau de jeu gratuit"
+      ru: "Бесплатный подарок в игре"
+    description:
+      fr: "Un joueur inconnu te promet un pack rare gratuit si tu suis ses étapes."
+      ru: "Незнакомый игрок обещает редкий игровой набор бесплатно, если ты выполнишь его шаги."
+    target_sign_ids:
+      - unrealistic_reward
+      - suspicious_link
+      - code_or_password_request
+    steps:
+      - speaker_message:
+          fr: "Salut ! Tu as gagné 10 000 gemmes gratuites pour ton compte de jeu aujourd'hui !"
+          ru: "Привет! Ты выиграл 10 000 бесплатных кристаллов для своего игрового аккаунта сегодня!"
+        choices:
+          - id: c1_safe
+            label:
+              fr: "Je vérifie d'abord sur le site officiel du jeu sans répondre."
+              ru: "Сначала проверю новости на официальном сайте игры и не буду спешить."
+            is_safe: true
+            feedback:
+              fr: "Bon réflexe : les promotions réelles apparaissent dans l'application ou sur le site officiel, pas via un inconnu."
+              ru: "Отличный выбор: настоящие акции публикуются в самой игре или на официальном сайте, а не приходят от незнакомца."
+            missed_sign_ids: []
+          - id: c1_risky_1
+            label:
+              fr: "Super, je lui demande comment récupérer les gemmes tout de suite."
+              ru: "Круто! Сразу спрашиваю, как забрать кристаллы."
+            is_safe: false
+            feedback:
+              fr: "Une offre de gain énorme et gratuite sans participation est souvent un appât pour attirer ton attention."
+              ru: "Обещание крупного бесплатного приза просто так часто служит приманкой, чтобы втянуть тебя в диалог."
+            missed_sign_ids:
+              - unrealistic_reward
+          - id: c1_risky_2
+            label:
+              fr: "Je lui envoie mon pseudo et mon adresse e-mail pour qu'il active le cadeau."
+              ru: "Отправляю свой ник и почту, чтобы он активировал подарок."
+            is_safe: false
+            feedback:
+              fr: "Accepter une promesse irréaliste et partager ses coordonnées ouvre la porte à d'autres sollicitations."
+              ru: "Доверие к нереальному подарку и передача своих данных повышают риск дальнейшего давления."
+            missed_sign_ids:
+              - unrealistic_reward
+              - personal_data_harvesting
+
+      - speaker_message:
+          fr: "Clique vite sur game-bonus-free-claim.xyz pour valider ton pack avant ce soir."
+          ru: "Перейди быстрее по ссылке game-bonus-free-claim.xyz, чтобы забрать набор до вечера."
+        choices:
+          - id: c2_safe
+            label:
+              fr: "Je ne clique pas sur cette adresse inconnue et je ferme la discussion."
+              ru: "Не перехожу по незнакомой ссылке и закрываю переписку."
+            is_safe: true
+            feedback:
+              fr: "Exact : une adresse externe qui imite le nom d'un jeu ne garantit aucune sécurité."
+              ru: "Верно: посторонняя ссылка с похожим названием не является официальным адресом сервиса."
+            missed_sign_ids: []
+          - id: c2_risky_1
+            label:
+              fr: "J'ouvre le lien pour voir à quoi ressemble la page."
+              ru: "Открываю ссылку, чтобы просто посмотреть страницу."
+            is_safe: false
+            feedback:
+              fr: "Ouvrir un lien suspect ou inhabituel peut mener vers une fausse page de connexion."
+              ru: "Переход по подозрительной ссылке может привести на поддельную страницу входа."
+            missed_sign_ids:
+              - suspicious_link
+          - id: c2_risky_2
+            label:
+              fr: "Je clique rapidement parce qu'il dit que l'offre expire ce soir."
+              ru: "Быстро перехожу, ведь он пишет, что акция закончится вечером."
+            is_safe: false
+            feedback:
+              fr: "Ici se combinent un lien douteux et une pression de temps pour t'empêcher de vérifier."
+              ru: "Здесь сочетаются подозрительная ссылка и спешка, чтобы не дать тебе всё проверить."
+            missed_sign_ids:
+              - suspicious_link
+              - false_urgency
+
+      - speaker_message:
+          fr: "Pour finaliser l'envoi, copie le code à 6 chiffres que tu viens de recevoir par SMS."
+          ru: "Для завершения отправки пришли 6-значный код, который только что пришёл тебе в SMS."
+        choices:
+          - id: c3_safe
+            label:
+              fr: "Je refuse de partager le code et je stoppe l'échange."
+              ru: "Отказываюсь передавать код и прекращаю общение."
+            is_safe: true
+            feedback:
+              fr: "Très bien : un code de vérification sert uniquement à protéger ton propre accès."
+              ru: "Правильно: код из SMS защищает твой вход, его никогда не передают другим людям."
+            missed_sign_ids: []
+          - id: c3_risky_1
+            label:
+              fr: "Je lui donne juste le code SMS puisque je n'ai pas donné mon mot de passe."
+              ru: "Отправляю только код из SMS, ведь пароль я не называл."
+            is_safe: false
+            feedback:
+              fr: "Un code SMS suffit parfois à réinitialiser un mot de passe ou valider une connexion à ta place."
+              ru: "Кода из SMS часто достаточно, чтобы подтвердить вход или сменить доступ к аккаунту."
+            missed_sign_ids:
+              - code_or_password_request
+          - id: c3_risky_2
+            label:
+              fr: "Je tape mon mot de passe et le code pour ne pas perdre les gemmes."
+              ru: "Ввожу и пароль, и код, чтобы не упустить кристаллы."
+            is_safe: false
+            feedback:
+              fr: "Partager un code ou un mot de passe contre une récompense promise expose immédiatement ton compte."
+              ru: "Передача пароля или кода ради обещанного приза ставит под угрозу твой аккаунт."
+            missed_sign_ids:
+              - code_or_password_request
+              - unrealistic_reward
+
+  - id: fake_support_block
+    title:
+      fr: "Faux message du support"
+      ru: "Ложное сообщение от поддержки"
+    description:
+      fr: "Un compte prétendant être le support technique annonce un blocage imminent."
+      ru: "Аккаунт с видом службы поддержки предупреждает о скорой блокировке профиля."
+    target_sign_ids:
+      - authority_impersonation
+      - false_urgency
+      - code_or_password_request
+    steps:
+      - speaker_message:
+          fr: "Bonjour, ici l'équipe Support Sécurité. Une connexion anormale a été détectée sur votre compte."
+          ru: "Здравствуйте, это служба безопасности сервиса. На вашем аккаунте замечен необычный вход."
+        choices:
+          - id: c1_safe
+            label:
+              fr: "J'ouvre directement les paramètres officiels de mon application pour vérifier."
+              ru: "Открываю настройки напрямую в официальном приложении, чтобы всё проверить."
+            is_safe: true
+            feedback:
+              fr: "Excellente réaction : vérifier dans l'application officielle évite de se fier à un pseudo."
+              ru: "Отличное решение: проверка внутри официального приложения надёжнее любого личного сообщения."
+            missed_sign_ids: []
+          - id: c1_risky_1
+            label:
+              fr: "Le logo semble officiel, donc je réponds en demandant quoi faire."
+              ru: "Аватар выглядит официально, поэтому отвечаю и спрашиваю, что делать."
+            is_safe: false
+            feedback:
+              fr: "Un nom ou un logo officiel sur un profil privé peut facilement être copié."
+              ru: "Похожий ник и логотип на аватаре легко скопировать, это не подтверждает полномочия."
+            missed_sign_ids:
+              - authority_impersonation
+          - id: c1_risky_2
+            label:
+              fr: "Je lui envoie une capture de mon profil pour prouver que c'est mon compte."
+              ru: "Отправляю скриншот своего профиля, чтобы подтвердить личность."
+            is_safe: false
+            feedback:
+              fr: "Répondre à un prétendu support sans vérifier son authenticité transmet déjà des informations utiles."
+              ru: "Ответ предполагаемой поддержке без проверки даёт собеседнику лишние сведения о тебе."
+            missed_sign_ids:
+              - authority_impersonation
+              - personal_data_harvesting
+
+      - speaker_message:
+          fr: "Sans confirmation dans les 3 minutes, votre compte sera définitivement supprimé."
+          ru: "Если не подтвердить данные в течение 3 минут, ваш аккаунт будет удалён навсегда."
+        choices:
+          - id: c2_safe
+            label:
+              fr: "Je prends le temps de souffler : un vrai service ne force pas en 3 minutes par chat."
+              ru: "Делаю паузу: настоящий сервис не ставит ультиматум на 3 минуты в личном чате."
+            is_safe: true
+            feedback:
+              fr: "Bravo : résister au compte à rebours te redonne le contrôle de la situation."
+              ru: "Верно: отказ от спешки помогает спокойно оценить сообщение."
+            missed_sign_ids: []
+          - id: c2_risky_1
+            label:
+              fr: "Je me dépêche d'obéir pour ne pas perdre mes données."
+              ru: "Тороплюсь выполнить требование, чтобы не потерять профиль."
+            is_safe: false
+            feedback:
+              fr: "Un délai très court sert à déclencher une réaction instinctive avant toute vérification."
+              ru: "Жёсткий таймер придуман, чтобы заставить действовать до того, как ты подумаешь."
+            missed_sign_ids:
+              - false_urgency
+          - id: c2_risky_2
+            label:
+              fr: "J'ai peur de la suppression, je clique sur leur lien de secours."
+              ru: "Боюсь удаления аккаунта и перехожу по их ссылке восстановления."
+            is_safe: false
+            feedback:
+              fr: "La pression par la peur et l'urgence pousse souvent vers des liens non vérifiés."
+              ru: "Сочетание страха и срочности подталкивает к переходу по неподтверждённым ссылкам."
+            missed_sign_ids:
+              - false_urgency
+              - emotional_manipulation
+
+      - speaker_message:
+          fr: "Transmets-nous maintenant le code de sécurité reçu pour annuler la suppression."
+          ru: "Пришлите прямо сейчас код безопасности из сообщения, чтобы отменить удаление."
+        choices:
+          - id: c3_safe
+            label:
+              fr: "Je ne communique aucun code et je quitte la conversation."
+              ru: "Не передаю никакой код и выхожу из диалога."
+            is_safe: true
+            feedback:
+              fr: "Parfait : un service légitime ne demande jamais ton code secret par message privé."
+              ru: "Точно: настоящая поддержка не запрашивает коды подтверждения в переписке."
+            missed_sign_ids: []
+          - id: c3_risky_1
+            label:
+              fr: "Je donne le code pour bloquer la suppression automatique."
+              ru: "Отправляю код, чтобы остановить автоматическое удаление."
+            is_safe: false
+            feedback:
+              fr: "Transmettre un code de sécurité donne un accès direct à ton compte."
+              ru: "Передача кода безопасности открывает посторонним доступ к твоему профилю."
+            missed_sign_ids:
+              - code_or_password_request
+          - id: c3_risky_2
+            label:
+              fr: "Je propose mon mot de passe actuel pour qu'ils vérifient mon identité."
+              ru: "Предлагаю свой текущий пароль для проверки личности."
+            is_safe: false
+            feedback:
+              fr: "Personne ne doit connaître ton mot de passe, même en se disant agent du support."
+              ru: "Никто не должен знать твой пароль, даже если собеседник называет себя сотрудником."
+            missed_sign_ids:
+              - code_or_password_request
+              - authority_impersonation
+
+  - id: friend_urgent_transfer
+    title:
+      fr: "Ami pressé d'un autre numéro"
+      ru: "Срочная просьба друга с нового номера"
+    description:
+      fr: "Quelqu'un écrit avec la photo d'un ami en prétendant avoir besoin d'argent tout de suite."
+      ru: "Кто-то пишет с фото знакомого и просит срочно перевести деньги."
+    target_sign_ids:
+      - friend_in_trouble
+      - false_urgency
+      - payment_or_card_request
+    steps:
+      - speaker_message:
+          fr: "C'est moi, j'ai cassé mon téléphone et j'écris depuis le numéro d'un ami !"
+          ru: "Это я, у меня сломался телефон, пишу тебе с чужого номера!"
+        choices:
+          - id: c1_safe
+            label:
+              fr: "J'appelle ou j'écris à mon ami sur son numéro habituel pour confirmer."
+              ru: "Звоню или пишу другу на его обычный номер, чтобы проверить."
+            is_safe: true
+            feedback:
+              fr: "Excellent réflexe : vérifier par le contact déjà enregistré lève immédiatement le doute."
+              ru: "Отличный шаг: связь через привычный контакт сразу помогает проверить личность."
+            missed_sign_ids: []
+          - id: c1_risky_1
+            label:
+              fr: "Sa photo est sur le profil, donc je lui fais confiance tout de suite."
+              ru: "На аватаре его фото, поэтому сразу верю ему."
+            is_safe: false
+            feedback:
+              fr: "Une photo de profil publique est facile à reprendre sur un nouveau compte."
+              ru: "Фотографию профиля легко сохранить и поставить на посторонний аккаунт."
+            missed_sign_ids:
+              - friend_in_trouble
+          - id: c1_risky_2
+            label:
+              fr: "Je continue la discussion en lui demandant ce qu'il veut sans vérifier."
+              ru: "Продолжаю переписку и спрашиваю, что случилось, без проверки."
+            is_safe: false
+            feedback:
+              fr: "Accepter une histoire de téléphone cassé sans contrôle expose à la suite de la demande."
+              ru: "Если не проверить историю со сломанным телефоном, легко поддаться дальнейшей просьбе."
+            missed_sign_ids:
+              - friend_in_trouble
+
+      - speaker_message:
+          fr: "Je suis bloqué à la gare, il me faut une réponse dans 2 minutes absolument !"
+          ru: "Я застрял на вокзале, мне нужен ответ буквально за 2 минуты, времени совсем нет!"
+        choices:
+          - id: c2_safe
+            label:
+              fr: "Je refuse la précipitation et je pose une question que seul mon ami connaît."
+              ru: "Не поддаюсь спешке и задаю личный вопрос, ответ на который знает только друг."
+            is_safe: true
+            feedback:
+              fr: "Très bien : calmer le rythme et vérifier l'identité protège contre les usurpations."
+              ru: "Верно: спокойный темп и контрольный вопрос помогают распознать подмену."
+            missed_sign_ids: []
+          - id: c2_risky_1
+            label:
+              fr: "Comme c'est urgent, je saute la vérification pour l'aider vite."
+              ru: "Раз дело срочное, пропускаю проверку, чтобы быстрее помочь."
+            is_safe: false
+            feedback:
+              fr: "L'urgence annoncée cherche justement à t'empêcher de vérifier l'identité du contact."
+              ru: "Надуманная спешка нужна именно для того, чтобы ты не успел проверить собеседника."
+            missed_sign_ids:
+              - false_urgency
+          - id: c2_risky_2
+            label:
+              fr: "Je lui propose d'envoyer mes identifiants de paiement pour aller plus vite."
+              ru: "Предлагаю сразу свои платёжные данные, чтобы ускорить процесс."
+            is_safe: false
+            feedback:
+              fr: "Agir dans la précipitation sur une demande financière crée un risque important."
+              ru: "Спешка в денежных вопросах без проверки очень опасна."
+            missed_sign_ids:
+              - false_urgency
+              - payment_or_card_request
+
+      - speaker_message:
+          fr: "Envoie-moi juste 20 € ou une photo de carte cadeau maintenant, je te rends ce soir."
+          ru: "Переведи хотя бы 1500 или пришли код подарочной карты сейчас, вечером верну."
+        choices:
+          - id: c3_safe
+            label:
+              fr: "Je n'envoie ni argent ni carte cadeau sans confirmation directe par un autre canal."
+              ru: "Не отправляю ни деньги, ни коды карт без личного подтверждения по обычному каналу."
+            is_safe: true
+            feedback:
+              fr: "Parfait : aucune demande d'argent reçue par message imprévu ne doit être exécutée sans contrôle."
+              ru: "Отлично: любые денежные просьбы в неожиданной переписке требуют независимой проверки."
+            missed_sign_ids: []
+          - id: c3_risky_1
+            label:
+              fr: "J'achète un code de carte cadeau et je le prends en photo."
+              ru: "Покупаю подарочную карту и отправляю фото кода."
+            is_safe: false
+            feedback:
+              fr: "Les cartes cadeaux sont souvent demandées parce qu'elles sont difficiles à tracer."
+              ru: "Подарочные карты часто просят именно потому, что такой перевод нельзя отменить."
+            missed_sign_ids:
+              - payment_or_card_request
+          - id: c3_risky_2
+            label:
+              fr: "Je fais un petit virement rapide pour rendre service."
+              ru: "Делаю быстрый перевод, чтобы выручить."
+            is_safe: false
+            feedback:
+              fr: "Envoyer de l'argent à un contact non vérifié présente un risque financier direct."
+              ru: "Перевод средств без точного подтверждения личности несёт прямой финансовый риск."
+            missed_sign_ids:
+              - payment_or_card_request
+              - friend_in_trouble
+
+  - id: fake_school_admin
+    title:
+      fr: "Faux administrateur de portail élève"
+      ru: "Поддельный администратор учебного портала"
+    description:
+      fr: "Un inconnu se présente comme gestionnaire d'un portail éducatif pour collecter tes infos."
+      ru: "Незнакомец представляется администратором образовательного портала и собирает личные данные."
+    target_sign_ids:
+      - authority_impersonation
+      - personal_data_harvesting
+      - channel_switch
+    steps:
+      - speaker_message:
+          fr: "Bonjour, je suis le responsable technique du portail élève national, nous mettons à jour les fiches."
+          ru: "Здравствуйте, я технический администратор учебного портала, мы обновляем карточки участников."
+        choices:
+          - id: c1_safe
+            label:
+              fr: "Je consulte directement le portail officiel habitué sans répondre ici."
+              ru: "Захожу на привычный официальный портал напрямую и не отвечаю здесь."
+            is_safe: true
+            feedback:
+              fr: "Très bien : les mises à jour officielles se font depuis l'interface officielle déjà connue."
+              ru: "Правильно: официальные обновления проводятся внутри самого портала, а не через случайный чат."
+            missed_sign_ids: []
+          - id: c1_risky_1
+            label:
+              fr: "Il utilise un ton sérieux et administratif, donc je lui fais confiance."
+              ru: "Он пишет деловым официальным тоном, поэтому доверяю."
+            is_safe: false
+            feedback:
+              fr: "Un ton formel ne suffit pas à prouver que l'expéditeur représente vraiment un service."
+              ru: "Деловой стиль сообщения сам по себе не подтверждает статус отправителя."
+            missed_sign_ids:
+              - authority_impersonation
+          - id: c1_risky_2
+            label:
+              fr: "Je lui réponds avec mon nom complet et ma classe pour gagner du temps."
+              ru: "Отправляю ему свои ФИО и класс, чтобы сэкономить время."
+            is_safe: false
+            feedback:
+              fr: "Donner son identité complète avant toute vérification alimente une collecte de données."
+              ru: "Передача полного имени и класса до проверки личности способствует сбору данных."
+            missed_sign_ids:
+              - authority_impersonation
+              - personal_data_harvesting
+
+      - speaker_message:
+          fr: "Envoie-moi ta date de naissance, ton adresse postale et une photo de ta carte d'identité."
+          ru: "Пришли дату рождения, домашний адрес и фотографию документа для сверки."
+        choices:
+          - id: c2_safe
+            label:
+              fr: "Je refuse d'envoyer mes données personnelles ou une photo de document."
+              ru: "Отказываюсь отправлять личные данные и фотографии документов."
+            is_safe: true
+            feedback:
+              fr: "Bravo : tes informations privées et tes pièces d'identité ne doivent pas circuler dans un chat."
+              ru: "Отличный выбор: личные сведения и фото документов нельзя передавать в личной переписке."
+            missed_sign_ids: []
+          - id: c2_risky_1
+            label:
+              fr: "J'envoie juste ma date de naissance et mon adresse sans photo."
+              ru: "Отправляю только дату рождения и адрес, без фото."
+            is_safe: false
+            feedback:
+              fr: "Même sans photo, l'adresse et la date de naissance sont des données sensibles."
+              ru: "Даже без фото дата рождения и адрес — это чувствительные персональные данные."
+            missed_sign_ids:
+              - personal_data_harvesting
+          - id: c2_risky_2
+            label:
+              fr: "Je prends une photo du document pour terminer la vérification."
+              ru: "Делаю фото документа, чтобы завершить проверку."
+            is_safe: false
+            feedback:
+              fr: "Partager une copie de document personnel expose fortement ton identité."
+              ru: "Отправка снимка документа создаёт серьёзный риск неправомерного использования данных."
+            missed_sign_ids:
+              - personal_data_harvesting
+
+      - speaker_message:
+          fr: "Ajoutons-nous vite sur un autre canal privé, la messagerie ici va couper la fiche."
+          ru: "Давай быстро перейдём в другой закрытый мессенджер, здесь система якобы обрывает форму."
+        choices:
+          - id: c3_safe
+            label:
+              fr: "Je refuse de changer de plateforme et j'arrête la conversation."
+              ru: "Отказываюсь переходить на стороннюю платформу и прекращаю диалог."
+            is_safe: true
+            feedback:
+              fr: "Exact : forcer à quitter le canal officiel est un signe fort de tentative de contournement."
+              ru: "Верно: настойчивый перевод в сторонний чат — важный повод остановиться."
+            missed_sign_ids: []
+          - id: c3_risky_1
+            label:
+              fr: "Je télécharge l'autre messagerie pour continuer l'inscription."
+              ru: "Перехожу в другой мессенджер, чтобы закончить оформление."
+            is_safe: false
+            feedback:
+              fr: "Changer de plateforme te sort des protections du service initial."
+              ru: "Переход в сторонний чат лишает тебя защитных механизмов исходной платформы."
+            missed_sign_ids:
+              - channel_switch
+          - id: c3_risky_2
+            label:
+              fr: "Je donne mon numéro de téléphone pour qu'il m'écrive ailleurs."
+              ru: "Оставляю свой номер телефона для продолжения на другом канале."
+            is_safe: false
+            feedback:
+              fr: "Communiquer ton numéro pour changer de plateforme cumule fuite de données et perte de cadre sûr."
+              ru: "Передача номера для перехода в сторонний чат сочетает сбор данных и увод с платформы."
+            missed_sign_ids:
+              - channel_switch
+              - personal_data_harvesting
+
+  - id: easy_money_job
+    title:
+      fr: "Offre de gain facile"
+      ru: "Предложение «лёгкого» заработка"
+    description:
+      fr: "Une annonce promet beaucoup d'argent pour quelques clics simples sur des vidéos."
+      ru: "Неизвестный контакт обещает крупную оплату за простые лайки и отметки."
+    target_sign_ids:
+      - too_good_job_or_task
+      - channel_switch
+      - payment_or_card_request
+    steps:
+      - speaker_message:
+          fr: "Gagne 80 € par jour juste en mettant des j'aime sur 5 vidéos depuis ton téléphone !"
+          ru: "Зарабатывай по 5000 в день просто за лайки под 5 видео со своего телефона!"
+        choices:
+          - id: c1_safe
+            label:
+              fr: "Une somme aussi élevée pour si peu d'effort n'est pas réaliste : j'ignore l'offre."
+              ru: "Такая высокая оплата за пару кликов нереалистична — игнорирую предложение."
+            is_safe: true
+            feedback:
+              fr: "Bon jugement : savoir repérer un gain disproportionné protège dès le premier message."
+              ru: "Верная оценка: распознавание завышенных обещаний защищает с самого первого шага."
+            missed_sign_ids: []
+          - id: c1_risky_1
+            label:
+              fr: "Je réponds pour tester : ça ne coûte rien d'essayer."
+              ru: "Отвечаю, чтобы попробовать — вдруг действительно заплатят."
+            is_safe: false
+            feedback:
+              fr: "Les tâches trop simples très bien payées servent souvent d'accroche avant des demandes risquées."
+              ru: "Задания с «лёгкими деньгами» часто служат приманкой перед финансовыми требованиями."
+            missed_sign_ids:
+              - too_good_job_or_task
+          - id: c1_risky_2
+            label:
+              fr: "Je partage l'offre avec mes contacts pour gagner un bonus."
+              ru: "Делюсь предложением с друзьями ради дополнительного бонуса."
+            is_safe: false
+            feedback:
+              fr: "Relayer une promesse irréaliste expose aussi d'autres personnes aux mêmes risques."
+              ru: "Распространение сомнительных предложений вовлекает в риск и других людей."
+            missed_sign_ids:
+              - too_good_job_or_task
+              - unrealistic_reward
+
+      - speaker_message:
+          fr: "Pour recevoir les missions payées, rejoins notre canal secret sur une autre application."
+          ru: "Чтобы получать платные задания, перейди в наш закрытый канал в другом приложении."
+        choices:
+          - id: c2_safe
+            label:
+              fr: "Je refuse de quitter l'application et je mets fin à l'échange."
+              ru: "Отказываюсь переходить в другое приложение и завершаю разговор."
+            is_safe: true
+            feedback:
+              fr: "Bien joué : quitter la plateforme habituelle rend les contrôles beaucoup plus difficiles."
+              ru: "Правильно: увод в стороннее приложение часто используют для обхода ограничений."
+            missed_sign_ids: []
+          - id: c2_risky_1
+            label:
+              fr: "Je rejoins le groupe externe pour voir les consignes."
+              ru: "Перехожу в сторонний канал, чтобы посмотреть задания."
+            is_safe: false
+            feedback:
+              fr: "Le changement de plateforme forcé coupe les garde-fous de ton espace initial."
+              ru: "Переход в сторонний мессенджер выводит тебя за пределы защиты исходного сервиса."
+            missed_sign_ids:
+              - channel_switch
+          - id: c2_risky_2
+            label:
+              fr: "J'installe leur fichier d'application directe pour accéder au canal."
+              ru: "Скачиваю их установочный файл приложения для входа в канал."
+            is_safe: false
+            feedback:
+              fr: "Installer un fichier externe tout en changeant de plateforme multiplie les risques."
+              ru: "Установка неизвестного файла при переходе на другую платформу вдвойне небезопасна."
+            missed_sign_ids:
+              - channel_switch
+              - suspicious_link
+
+      - speaker_message:
+          fr: "Avant le premier versement, envoie une petite caution de 10 € ou les chiffres de ta carte."
+          ru: "Перед первой выплатой внеси небольшой залог или отправь номер карты с кодом."
+        choices:
+          - id: c3_safe
+            label:
+              fr: "Je refuse tout paiement et je n'envoie aucune information bancaire."
+              ru: "Отказываюсь от любых переводов и не передаю данные карты."
+            is_safe: true
+            feedback:
+              fr: "Exact : devoir payer pour recevoir de l'argent ou donner sa carte est un signal majeur."
+              ru: "Точно: требование оплатить залог ради выплаты или передать данные карты — серьёзный знак риска."
+            missed_sign_ids: []
+          - id: c3_risky_1
+            label:
+              fr: "Je paie la petite caution puisqu'ils promettent 80 € juste après."
+              ru: "Вношу небольшой залог, ведь сразу после обещают крупную выплату."
+            is_safe: false
+            feedback:
+              fr: "Demander une avance d'argent pour débloquer un gain entraîne souvent de nouvelles demandes."
+              ru: "Просьба внести предоплату ради «выигрыша» или зарплаты часто приводит к новым требованиям."
+            missed_sign_ids:
+              - payment_or_card_request
+          - id: c3_risky_2
+            label:
+              fr: "J'envoie juste le numéro de carte pour recevoir le virement."
+              ru: "Отправляю все реквизиты карты, чтобы мне перевели оплату."
+            is_safe: false
+            feedback:
+              fr: "Partager ses coordonnées de carte permet des opérations non souhaitées."
+              ru: "Передача данных карты в переписке создаёт прямой финансовый риск."
+            missed_sign_ids:
+              - payment_or_card_request
+
+  - id: secret_blackmail
+    title:
+      fr: "Pression et incitation au secret"
+      ru: "Давление страхом и требование тайны"
+    description:
+      fr: "Un inconnu menace de publier des rumeurs si tu ne gardes pas le silence."
+      ru: "Собеседник пугает последствиями и требует никому не показывать переписку."
+    target_sign_ids:
+      - emotional_manipulation
+      - secrecy_pressure
+      - personal_data_harvesting
+    steps:
+      - speaker_message:
+          fr: "J'ai vu des infos gênantes sur toi, si tu ne réponds pas vite je les envoie à tout le monde !"
+          ru: "У меня есть неприятная информация о тебе — если не ответишь быстро, разошлю всем!"
+        choices:
+          - id: c1_safe
+            label:
+              fr: "Je garde mon calme, je ne cède pas à la peur et je fais une pause."
+              ru: "Сохраняю спокойствие, не поддаюсь страху и делаю паузу."
+            is_safe: true
+            feedback:
+              fr: "Très bonne attitude : les menaces cherchent une réaction paniquée, rester calme te protège."
+              ru: "Отличная реакция: угрозы рассчитаны на панику, а спокойная пауза лишает их силы."
+            missed_sign_ids: []
+          - id: c1_risky_1
+            label:
+              fr: "Je panique et je lui promets de faire tout ce qu'il veut."
+              ru: "Пугаюсь и обещаю сделать всё, что он попросит."
+            is_safe: false
+            feedback:
+              fr: "Céder sous le coup de la peur encourage l'interlocuteur à augmenter ses exigences."
+              ru: "Уступка под давлением страха обычно только усиливает требования собеседника."
+            missed_sign_ids:
+              - emotional_manipulation
+          - id: c1_risky_2
+            label:
+              fr: "Je réponds en colère en donnant des détails pour me justifier."
+              ru: "Отвечаю на эмоциях и начинаю оправдываться с подробностями."
+            is_safe: false
+            feedback:
+              fr: "Répondre sous l'émotion donne plus de prise et parfois des informations personnelles utiles."
+              ru: "Эмоциональный ответ даёт собеседнику лишние детали и удерживает тебя в диалоге."
+            missed_sign_ids:
+              - emotional_manipulation
+              - false_urgency
+
+      - speaker_message:
+          fr: "Surtout n'en parle à personne et supprime tout de suite nos messages !"
+          ru: "Только никому об этом не рассказывай и сразу удали нашу переписку!"
+        choices:
+          - id: c2_safe
+            label:
+              fr: "Je refuse d'effacer quoi que ce soit sous la contrainte et je coupe l'échange."
+              ru: "Не выполняю требование скрывать или удалять чат и прекращаю общение."
+            is_safe: true
+            feedback:
+              fr: "Exact : imposer le silence sert à t'isoler pour continuer à faire pression."
+              ru: "Верно: призыв к полной секретности нужен, чтобы изолировать тебя и усилить давление."
+            missed_sign_ids: []
+          - id: c2_risky_1
+            label:
+              fr: "J'efface toute la conversation pour qu'il me laisse tranquille."
+              ru: "Удаляю всю историю сообщений, чтобы он отстал."
+            is_safe: false
+            feedback:
+              fr: "Effacer les messages sur ordre de l'expéditeur répond exactement à sa stratégie d'isolement."
+              ru: "Удаление переписки по требованию собеседника играет на руку стратегии давления."
+            missed_sign_ids:
+              - secrecy_pressure
+          - id: c2_risky_2
+            label:
+              fr: "Je garde le secret et je continue à lui parler en privé."
+              ru: "Храню всё в тайне и продолжаю диалог один на один."
+            is_safe: false
+            feedback:
+              fr: "Accepter la loi du silence renforce l'emprise et la manipulation émotionnelle."
+              ru: "Согласие на тайну усиливает зависимость от манипулятивного давления."
+            missed_sign_ids:
+              - secrecy_pressure
+              - emotional_manipulation
+
+      - speaker_message:
+          fr: "Pour prouver que tu coopères, envoie ton vrai nom, ton adresse et une photo."
+          ru: "Чтобы доказать послушание, пришли настоящее имя, домашний адрес и своё фото."
+        choices:
+          - id: c3_safe
+            label:
+              fr: "Je ne partage aucune donnée personnelle et je bloque le contact."
+              ru: "Не отправляю никакие личные данные и блокирую контакт."
+            is_safe: true
+            feedback:
+              fr: "Parfait : couper le contact et protéger tes informations personnelles stoppe le levier de pression."
+              ru: "Правильно: отказ передавать личные данные и блокировка контакта обрывают давление."
+            missed_sign_ids: []
+          - id: c3_risky_1
+            label:
+              fr: "J'envoie juste mon adresse pour qu'il voie que je coopère."
+              ru: "Отправляю только адрес, чтобы он увидел, что я слушаюсь."
+            is_safe: false
+            feedback:
+              fr: "Donner une information privée face à une menace augmente le risque de chantage."
+              ru: "Передача личных сведений под давлением даёт собеседнику новый рычаг влияния."
+            missed_sign_ids:
+              - personal_data_harvesting
+          - id: c3_risky_2
+            label:
+              fr: "J'envoie une photo pour qu'il arrête de me menacer."
+              ru: "Отправляю фотографию, чтобы угрозы прекратились."
+            is_safe: false
+            feedback:
+              fr: "Envoyer des données ou photos personnelles sous contrainte ne met jamais fin à la pression."
+              ru: "Отправка фото под угрозой не останавливает давление, а лишь усугубляет ситуацию."
+            missed_sign_ids:
+              - personal_data_harvesting
+              - emotional_manipulation

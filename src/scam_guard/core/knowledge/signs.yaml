@@ -1,0 +1,144 @@
+signs:
+  - id: false_urgency
+    name:
+      fr: "Fausse urgence"
+      ru: "Ложная срочность"
+    short_explanation:
+      fr: "Le message te pousse à agir tout de suite sans prendre le temps de réfléchir ni de vérifier."
+      ru: "Сообщение подталкивает действовать немедленно, не оставляя времени спокойно подумать и проверить информацию."
+    full_explanation:
+      fr: "Créer un compte à rebours artificiel (« dans 5 minutes », « dernier délai ») réduit l'esprit critique et pousse à cliquer ou répondre trop vite. Prends toujours une pause et vérifie la situation à tête reposée par un canal indépendant."
+      ru: "Искусственная спешка («осталось 5 минут», «срочно прямо сейчас») мешает трезво оценить ситуацию и толкает на поспешные действия. Всегда делай паузу и проверяй информацию отдельно в спокойной обстановке."
+    recommended_scenario_id: fake_support_block
+
+  - id: code_or_password_request
+    name:
+      fr: "Demande de code ou mot de passe"
+      ru: "Запрос кода или пароля"
+    short_explanation:
+      fr: "On te demande un code SMS, un code de confirmation ou ton mot de passe."
+      ru: "У тебя просят код из SMS, код подтверждения или пароль от аккаунта."
+    full_explanation:
+      fr: "Un code de vérification ou un mot de passe sert uniquement à confirmer ton propre accès personnel. Aucun service sérieux ni aucun ami n'a besoin de recevoir ton code par message : ne le communique jamais."
+      ru: "Код подтверждения и пароль предназначены только для твоего личного входа в аккаунт. Надёжные сервисы и знакомые не запрашивают такие коды в переписке — не передавай их никому."
+    recommended_scenario_id: free_game_gift
+
+  - id: suspicious_link
+    name:
+      fr: "Lien ou fichier suspect"
+      ru: "Подозрительная ссылка или файл"
+    short_explanation:
+      fr: "Le message contient un lien raccourci, une adresse inhabituelle ou un fichier inconnu à ouvrir."
+      ru: "В сообщении есть сокращённая ссылка, необычный адрес сайта или неизвестный файл для запуска."
+    full_explanation:
+      fr: "Certains liens imitent de vrais sites avec une lettre modifiée ou un domaine inconnu pour récupérer des identifiants, et certains fichiers (.apk, .exe, archives) peuvent modifier ton appareil. Saisis toujours l'adresse officielle toi-même au lieu de cliquer."
+      ru: "Некоторые ссылки маскируются под известные сайты с лишним символом или странным доменом, а незнакомые файлы (.apk, .exe, архивы) могут быть опасны для устройства. Лучше самостоятельно открыть официальный сайт или приложение."
+    recommended_scenario_id: free_game_gift
+
+  - id: unrealistic_reward
+    name:
+      fr: "Promesse de gain irréaliste"
+      ru: "Обещание нереальной выгоды"
+    short_explanation:
+      fr: "On te promet des bonus gratuits, des objets rares ou de l'argent sans effort."
+      ru: "Тебе обещают бесплатные бонусы, редкие игровые предметы или крупный приз просто так."
+    full_explanation:
+      fr: "Les offres de cadeaux exceptionnels, de monnaie de jeu illimitée ou de prix remportés sans participation servent souvent d'appât pour attirer l'attention. Vérifie toujours sur la page officielle du jeu ou du service si une promotion existe réellement."
+      ru: "Обещания бесплатной игровой валюты, редких скинов или внезапного выигрыша без участия часто используются как приманка. Проверяй новости о любых акциях только на официальной странице игры или сервиса."
+    recommended_scenario_id: free_game_gift
+
+  - id: authority_impersonation
+    name:
+      fr: "Usurpation d'autorité"
+      ru: "Выдача себя за представителя"
+    short_explanation:
+      fr: "L'expéditeur se présente comme un modérateur, un support technique ou une administration."
+      ru: "Собеседник представляется модератором, службой поддержки, сотрудником сервиса или организатором."
+    full_explanation:
+      fr: "Un pseudo ou une photo de profil officielle ne prouve pas l'identité d'un compte. Les équipes officielles ne règlent pas ce type de demande par message privé : vérifie toujours depuis l'application officielle ou le site habituel."
+      ru: "Похожий ник и логотип на аватаре не подтверждают, что перед тобой настоящий сотрудник. Официальные службы не решают такие вопросы через случайные личные сообщения — проверяй статус прямо внутри официального приложения."
+    recommended_scenario_id: fake_support_block
+
+  - id: friend_in_trouble
+    name:
+      fr: "Faux proche en détresse"
+      ru: "Ложная просьба от знакомого"
+    short_explanation:
+      fr: "Un contact prétend avoir un problème soudain et demande de l'aide immédiate, souvent d'un nouveau numéro."
+      ru: "Кто-то пишет от имени друга или знакомого о срочной проблеме и просит помочь прямо сейчас."
+    full_explanation:
+      fr: "Un compte de proche peut être imité ou temporairement utilisé par quelqu'un d'autre, surtout quand on invoque un téléphone cassé ou une panne urgente. Confirme toujours en appelant ou en écrivant sur l'ancien numéro ou un autre moyen habituel."
+      ru: "Аккаунт знакомого могут скопировать или использовать посторонние, часто прикрываясь сменой номера или поломкой телефона. Прежде чем что-то делать, свяжись с человеком по прежнему номеру или задай личный проверочный вопрос."
+    recommended_scenario_id: friend_urgent_transfer
+
+  - id: payment_or_card_request
+    name:
+      fr: "Demande de paiement ou de carte"
+      ru: "Запрос оплаты или данных карты"
+    short_explanation:
+      fr: "On te demande d'envoyer de l'argent, une carte cadeau ou les chiffres d'une carte bancaire."
+      ru: "У тебя просят перевести деньги, купить подарочную карту или сообщить реквизиты банковской карты."
+    full_explanation:
+      fr: "Une demande de frais d'activation, de caution, de virement rapide ou de photo de carte comporte un risque financier direct. Ne partage jamais de numéro de carte ni de code CVV et n'effectue aucun paiement sous pression."
+      ru: "Просьбы оплатить «комиссию», сделать быстрый перевод, отправить фото карты или код CVV несут прямой финансовый риск. Никогда не передавай реквизиты карты и не переводи средства поспешно."
+    recommended_scenario_id: friend_urgent_transfer
+
+  - id: secrecy_pressure
+    name:
+      fr: "Incitation au secret"
+      ru: "Призыв скрывать переписку"
+    short_explanation:
+      fr: "On te demande de ne montrer le message à personne ou d'effacer la conversation."
+      ru: "Собеседник просит никому не рассказывать о переписке или удалить историю сообщений."
+    full_explanation:
+      fr: "Exiger le silence (« n'en parle à personne », « supprime nos messages ») cherche à t'isoler pour t'empêcher de demander un avis extérieur. Dès qu'on te pousse à tout cacher, ralentis et refuse d'obéir à cette consigne."
+      ru: "Требования держать всё в тайне («никому не говори», «удали чат») нужны, чтобы изолировать тебя и лишить возможности посоветоваться. Если от тебя требуют скрытности, остановись и не выполняй такие указания."
+    recommended_scenario_id: secret_blackmail
+
+  - id: emotional_manipulation
+    name:
+      fr: "Manipulation par la peur"
+      ru: "Давление страхом и угрозами"
+    short_explanation:
+      fr: "Le message joue sur la peur, la culpabilité ou menace d'un blocage pour obtenir une réaction rapide."
+      ru: "Сообщение давит на страх, чувство вины или пугает последствиями, чтобы заставить подчиниться."
+    full_explanation:
+      fr: "Les menaces de suppression de compte, de diffusion de rumeurs ou de sanctions immédiates visent à provoquer la panique. Prendre du recul et couper l'échange empêche cette pression émotionnelle de dicter tes choix."
+      ru: "Угрозы блокировкой аккаунта, неприятностями или распространением слухов рассчитаны на панику. Спокойная пауза и прекращение диалога не дают страху управлять твоими решениями."
+    recommended_scenario_id: secret_blackmail
+
+  - id: personal_data_harvesting
+    name:
+      fr: "Collecte de données personnelles"
+      ru: "Сбор личных данных"
+    short_explanation:
+      fr: "On te réclame des informations privées comme ton adresse, ta date de naissance ou une photo de document."
+      ru: "У тебя запрашивают личные сведения: домашний адрес, дату рождения, номер телефона или фото документов."
+    full_explanation:
+      fr: "Rassembler des informations personnelles (nom complet, adresse, classe, photo de pièce d'identité ou selfie) permet d'usurper une identité ou de cibler d'autres messages. Ne remplis pas de formulaire non vérifié et garde tes données privées."
+      ru: "Сбор личных сведений (ФИО, адрес, дата рождения, фото паспорта или селфи) открывает путь к злоупотреблению твоим профилем и новым попыткам давления. Не заполняй неподтверждённые анкеты и не отправляй снимки документов."
+    recommended_scenario_id: fake_school_admin
+
+  - id: channel_switch
+    name:
+      fr: "Changement de plateforme forcé"
+      ru: "Увод в сторонний мессенджер"
+    short_explanation:
+      fr: "On insiste pour quitter une plateforme sécurisée et continuer la discussion sur une autre messagerie."
+      ru: "Собеседник настойчиво зовёт перейти из обычной платформы в сторонний чат или неизвестный канал."
+    full_explanation:
+      fr: "Sortir d'une plateforme (jeu, réseau, messagerie principale) vers un compte privé externe fait perdre les protections et les traces officielles du service. Reste sur le canal d'origine ou vérifie directement sur le site officiel."
+      ru: "Перевод разговора из официальной игры или платформы в сторонний личный чат лишает тебя встроенной защиты и проверок сервиса. Оставайся в исходном пространстве или проверяй информацию на официальном ресурсе."
+    recommended_scenario_id: easy_money_job
+
+  - id: too_good_job_or_task
+    name:
+      fr: "Fausse offre de gain facile"
+      ru: "Сомнительная «лёгкая» подработка"
+    short_explanation:
+      fr: "On te propose beaucoup d'argent pour des tâches très simples comme noter des vidéos ou transférer des messages."
+      ru: "Тебе обещают высокий доход за простые задания вроде лайков, отзывов или пересылки сообщений."
+    full_explanation:
+      fr: "Les propositions rémunérées sans compétence ni cadre clair servent souvent à demander ensuite un dépôt d'argent, des données bancaires ou l'usage de ton compte. Méfie-toi des promesses de revenus rapides et disproportionnés."
+      ru: "Предложения высокого заработка за пару кликов без понятных условий часто ведут к просьбам внести залог, передать данные карты или использовать твой аккаунт. Относись критически к обещаниям лёгких денег."
+    recommended_scenario_id: easy_money_job

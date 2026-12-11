@@ -1,0 +1,94 @@
+messages:
+  welcome_title:
+    fr: "Bienvenue dans Scam Guard — ton assistant pour repérer les signes de manipulation dans les messages."
+    ru: "Добро пожаловать в Scam Guard — помощник, который учит замечать признаки манипуляции в сообщениях."
+  consent_prompt:
+    fr: "Avant de commencer : je ne conserve aucun texte de tes messages, je reste silencieux si rien n'est suspect, et je signale uniquement des indices pédagogiques.\nSouhaites-tu activer la vérification ?"
+    ru: "Перед началом: я не сохраняю тексты твоих сообщений, остаюсь тихим, если признаков нет, и показываю только учебные подсказки.\nХочешь включить проверку?"
+  btn_activate:
+    fr: "✅ Activer la vérification"
+    ru: "✅ Включить проверку"
+  consent_saved:
+    fr: "C'est activé ! Tu peux m'envoyer ou me transférer un message douteux, ou t'entraîner avec le simulateur."
+    ru: "Готово, проверка включена! Можешь переслать сомнительное сообщение или потренироваться в симуляторе."
+  choose_language:
+    fr: "Choisis ta langue :"
+    ru: "Выбери язык:"
+  menu_train:
+    fr: "🎓 S'entraîner"
+    ru: "🎓 Тренировка"
+  menu_signs:
+    fr: "📚 Les 12 signes"
+    ru: "📚 12 признаков"
+  menu_miniapp:
+    fr: "🌐 Mini App"
+    ru: "🌐 Мини-приложение"
+  menu_settings:
+    fr: "⚙️ Paramètres"
+    ru: "⚙️ Настройки"
+  menu_ready:
+    fr: "Menu principal prêt. Envoie un message à analyser ou choisis une action ci-dessous."
+    ru: "Главное меню готово. Отправь сообщение для проверки или выбери действие ниже."
+  alert_header:
+    fr: "⚠️ J'ai repéré {count} signe(s) qui méritent ton attention :"
+    ru: "⚠️ Обнаружено признаков, на которые стоит обратить внимание: {count}."
+  alert_btn_details:
+    fr: "📖 Voir l'explication complète"
+    ru: "📖 Подробное объяснение"
+  alert_btn_practice:
+    fr: "🎯 M'entraîner sur un scénario"
+    ru: "🎯 Потренироваться на сценарии"
+  alert_fallback_safe:
+    fr: "Prends le temps de faire une pause et de vérifier calmement par un autre moyen avant d'agir."
+    ru: "Сделай паузу и спокойно проверь информацию через отдельный официальный источник, прежде чем что-то делать."
+  settings_title:
+    fr: "⚙️ Paramètres et confidentialité"
+    ru: "⚙️ Настройки и конфиденциальность"
+  btn_pause:
+    fr: "⏸️ Mettre en pause"
+    ru: "⏸️ Поставить на паузу"
+  btn_resume:
+    fr: "▶️ Reprendre la vérification"
+    ru: "▶️ Возобновить проверку"
+  btn_reminders_on:
+    fr: "🔔 Activer les rappels (1×/semaine)"
+    ru: "🔔 Включить напоминания (1 раз в неделю)"
+  btn_reminders_off:
+    fr: "🔕 Désactiver les rappels"
+    ru: "🔕 Отключить напоминания"
+  btn_lang:
+    fr: "🌐 Changer de langue (FR / RU)"
+    ru: "🌐 Сменить язык (FR / RU)"
+  btn_my_data:
+    fr: "👤 Mes données"
+    ru: "👤 Мои данные"
+  btn_delete_data:
+    fr: "🗑️ Supprimer mes données"
+    ru: "🗑️ Удалить мои данные"
+  btn_back:
+    fr: "⬅️ Retour"
+    ru: "⬅️ Назад"
+  data_deleted:
+    fr: "Toutes tes préférences et sessions d'entraînement ont été supprimées."
+    ru: "Все твои настройки и учебные сессии полностью удалены."
+  my_data_summary:
+    fr: "Résumé de tes données : aucun texte de message n'est stocké. Seuls ton identifiant chiffré, ta langue et tes préférences sont conservés."
+    ru: "Сводка о данных: тексты сообщений не сохраняются. Хранятся только обезличенный идентификатор, язык и твои настройки."
+  sim_choose_scenario:
+    fr: "Choisis un scénario pour t'entraîner :"
+    ru: "Выбери сценарий для тренировки:"
+  sim_score_summary:
+    fr: "Score final : {score}/{max_score}."
+    ru: "Итоговый результат: {score}/{max_score}."
+  sim_missed_header:
+    fr: "Signes à revoir :"
+    ru: "Признаки, на которые стоит обратить внимание:"
+  sim_perfect:
+    fr: "Bravo ! Tu as repéré tous les signes de ce scénario."
+    ru: "Отлично! Тебе удалось заметить все признаки в этом сценарии."
+  reminder_message:
+    fr: "Petit rappel hebdomadaire : prends quelques minutes pour tester un scénario dans le simulateur et garder de bons réflexes."
+    ru: "Еженедельное напоминание: удели пару минут одному сценарию в симуляторе, чтобы закрепить внимательность."
+  signs_list_header:
+    fr: "📚 Les 12 signes de manipulation à reconnaître :"
+    ru: "📚 12 признаков манипуляции, которые важно замечать:"
