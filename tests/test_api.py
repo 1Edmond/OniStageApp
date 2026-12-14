@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 import hmac
 import shutil
@@ -120,6 +121,10 @@ async def test_api_endpoints_and_init_data_auth(tmp_path: Path):
         signs_fr = client.get("/api/v1/signs?lang=fr")
         assert signs_fr.status_code == 200
         assert len(signs_fr.json()) == 12
+        assert all(isinstance(sign["name"], str) for sign in signs_fr.json())
+        assert all(isinstance(sign["short_explanation"], str) for sign in signs_fr.json())
+        signs_ru = client.get("/api/v1/signs?lang=ru").json()
+        assert signs_fr.json()[0]["name"] != signs_ru[0]["name"]
 
         scenarios_ru = client.get("/api/v1/scenarios?lang=ru")
         assert scenarios_ru.status_code == 200
@@ -167,11 +172,21 @@ async def test_api_endpoints_and_init_data_auth(tmp_path: Path):
         )
         assert scam.status_code == 200 and scam.json()["silence"] is False
 
+        # Simulator requires initData unless anonymous mode is enabled
+        assert (
+            client.post(
+                "/api/v1/simulator/start",
+                json={"scenario_id": "free_game_gift", "lang": "fr"},
+            ).status_code
+            == 401
+        )
+
         # Simulator flow + error boundaries
         assert (
             client.post(
                 "/api/v1/simulator/start",
                 json={"scenario_id": "unknown", "lang": "fr"},
+                headers=valid_header,
             ).status_code
             == 404
         )
@@ -179,6 +194,7 @@ async def test_api_endpoints_and_init_data_auth(tmp_path: Path):
             client.post(
                 "/api/v1/simulator/answer",
                 json={"session_id": "unknown", "choice_id": "c1"},
+                headers=valid_header,
             ).status_code
             == 404
         )
@@ -186,17 +202,33 @@ async def test_api_endpoints_and_init_data_auth(tmp_path: Path):
         start_resp = client.post(
             "/api/v1/simulator/start",
             json={"scenario_id": "free_game_gift", "lang": "fr"},
+            headers=valid_header,
         )
         assert start_resp.status_code == 200
         start = start_resp.json()
         assert start["current_step"]["total_steps"] == 3
         sid = start["session_id"]
 
+        other_header = {
+            "X-Telegram-Init-Data": _build_init_data(
+                "123456:TESTTOKEN", user_json='{"id":456}'
+            )
+        }
+        assert (
+            client.post(
+                "/api/v1/simulator/answer",
+                json={"session_id": sid, "choice_id": start["current_step"]["choices"][0]["id"]},
+                headers=other_header,
+            ).status_code
+            == 404
+        )
+
         # Invalid choice on active session -> 400
         assert (
             client.post(
                 "/api/v1/simulator/answer",
                 json={"session_id": sid, "choice_id": "invalid_choice_xyz"},
+                headers=valid_header,
             ).status_code
             == 400
         )
@@ -208,6 +240,7 @@ async def test_api_endpoints_and_init_data_auth(tmp_path: Path):
             ans = client.post(
                 "/api/v1/simulator/answer",
                 json={"session_id": sid, "choice_id": cid},
+                headers=valid_header,
             )
             assert ans.status_code == 200
             progress = ans.json()
@@ -216,6 +249,7 @@ async def test_api_endpoints_and_init_data_auth(tmp_path: Path):
             client.post(
                 "/api/v1/simulator/answer",
                 json={"session_id": sid, "choice_id": "c1"},
+                headers=valid_header,
             ).status_code
             == 400
         )
@@ -240,6 +274,43 @@ async def test_analyze_allows_anonymous_when_configured(tmp_path: Path):
         resp = client.post("/api/v1/analyze", json={"text": "Привет, как дела?"})
         assert resp.status_code == 200
         assert resp.json()["silence"] is True
+
+        start = client.post(
+            "/api/v1/simulator/start",
+            json={"scenario_id": "free_game_gift", "lang": "ru"},
+        )
+        assert start.status_code == 200
+        sid = start.json()["session_id"]
+        answer = client.post(
+            "/api/v1/simulator/answer",
+            json={"session_id": sid, "choice_id": start.json()["current_step"]["choices"][0]["id"]},
+        )
+        assert answer.status_code == 200
+
+    with sqlite3.connect(tmp_path / "anon.db") as conn:
+        row = conn.execute(
+            "SELECT user_hash FROM simulation_sessions WHERE session_id = ?",
+            (sid,),
+        ).fetchone()
+    assert row == (None,)
+
+
+@pytest.mark.asyncio
+async def test_api_rate_limiting_returns_429(tmp_path: Path):
+    service = await _make_service(tmp_path / "rate.db")
+    settings = Settings(
+        privacy_secret_salt="api-salt",
+        allow_anonymous_webapp=True,
+        api_rate_limit_per_minute=2,
+        _env_file=None,
+    )
+    app = create_app(service=service, settings=settings)
+
+    with TestClient(app) as client:
+        assert client.get("/api/v1/signs?lang=fr").status_code == 200
+        assert client.get("/api/v1/signs?lang=fr").status_code == 200
+        limited = client.get("/api/v1/signs?lang=fr")
+        assert limited.status_code == 429
 
 
 @pytest.mark.asyncio
@@ -273,6 +344,89 @@ def test_webapp_static_copy_respects_guardrails():
     for filename in ("index.html", "app.js"):
         content = (webapp_dir / filename).read_text(encoding="utf-8")
         assert guardrails.is_safe(content), f"Guardrail violation detected in {filename}"
+
+
+def test_api_user_settings_sync_and_deletion(tmp_path: Path):
+    db_path = tmp_path / "settings.db"
+    service = asyncio.run(_make_service(db_path))
+    settings = Settings(
+        privacy_secret_salt="api-salt",
+        telegram_bot_token="123456:TESTTOKEN",
+        allow_anonymous_webapp=False,
+        _env_file=None,
+    )
+    app = create_app(service=service, settings=settings)
+    bot_token = "123456:TESTTOKEN"
+    user_a = {"X-Telegram-Init-Data": _build_init_data(bot_token, '{"id":123}')}
+    user_b = {"X-Telegram-Init-Data": _build_init_data(bot_token, '{"id":456}')}
+
+    with TestClient(app) as client:
+        assert client.get("/api/v1/me").status_code == 401
+        assert client.patch("/api/v1/me", json={"lang": "fr"}).status_code == 401
+
+        created = client.get("/api/v1/me?lang=fr", headers=user_a)
+        assert created.status_code == 200
+        assert created.json() == {
+            "lang": "fr",
+            "consent_given": False,
+            "paused": False,
+            "reminders_enabled": False,
+        }
+
+        synced = client.patch("/api/v1/me", json={"lang": "ru"}, headers=user_a)
+        assert synced.status_code == 200
+        assert synced.json()["lang"] == "ru"
+        assert client.get("/api/v1/me?lang=fr", headers=user_a).json()["lang"] == "ru"
+
+        updated = client.patch(
+            "/api/v1/me",
+            json={"consent_given": True, "paused": True, "reminders_enabled": True},
+            headers=user_a,
+        )
+        assert updated.status_code == 200
+        assert updated.json()["consent_given"] is True
+        assert updated.json()["paused"] is True
+        assert updated.json()["reminders_enabled"] is True
+
+        disabled = client.patch(
+            "/api/v1/me",
+            json={"paused": False, "reminders_enabled": False},
+            headers=user_a,
+        )
+        assert disabled.json()["paused"] is False
+        assert disabled.json()["reminders_enabled"] is False
+
+        assert (
+            client.patch("/api/v1/me", json={"consent_given": False}, headers=user_a).status_code
+            == 400
+        )
+
+        other_user = client.get("/api/v1/me?lang=fr", headers=user_b)
+        assert other_user.json()["consent_given"] is False
+        assert other_user.json()["lang"] == "fr"
+
+        deleted = client.delete("/api/v1/me", headers=user_a)
+        assert deleted.status_code == 204
+        recreated = client.get("/api/v1/me?lang=fr", headers=user_a)
+        assert recreated.status_code == 200
+        assert recreated.json()["consent_given"] is False
+        assert recreated.json()["lang"] == "fr"
+
+
+def test_webapp_static_accessibility_structure():
+    html = (Path("src/scam_guard/webapp") / "index.html").read_text(encoding="utf-8")
+    assert 'aria-live="polite"' in html
+    assert 'aria-controls="panel-simulator"' in html
+    assert 'aria-controls="panel-analyze"' in html
+    assert 'aria-controls="panel-signs"' in html
+    assert 'aria-labelledby="tab-simulator"' in html
+    assert 'aria-labelledby="tab-analyze"' in html
+    assert 'aria-labelledby="tab-signs"' in html
+    assert 'aria-labelledby="tab-settings"' in html
+    assert 'aria-controls="panel-settings"' in html
+    assert 'id="tab-label-settings"' in html
+    assert 'id="settings-content"' in html
+    assert 'aria-describedby="analyze-hint analyze-privacy"' in html
 
 
 def test_webapp_simulator_double_tap_and_error_recovery():
@@ -380,6 +534,7 @@ const byId = {};
   "analyze-heading", "analyze-hint", "analyze-input", "analyze-submit",
   "analyze-clear", "analyze-privacy", "analyze-result",
   "signs-intro", "signs-list",
+  "tab-label-settings", "panel-settings", "settings-content",
 ].forEach((id) => {
   byId[id] = new FakeElement("div", id);
 });
@@ -391,7 +546,7 @@ const langBtns = ["fr", "ru", "en"].map((lang) => {
   b.dataset.lang = lang;
   return b;
 });
-const tabBtns = ["simulator", "analyze", "signs"].map((tab) => {
+const tabBtns = ["simulator", "analyze", "signs", "settings"].map((tab) => {
   const b = new FakeElement("button");
   b.className = "tab-btn";
   b.dataset.tab = tab;
@@ -434,9 +589,9 @@ fetchQueue.push(
   okJson([{ id: "sc1", title: "Sc 1", description: "Desc", total_steps: 3 }]),
   okJson([{
     id: "false_urgency",
-    name: { fr: "U", ru: "U" },
-    short_explanation: { fr: "S", ru: "S" },
-    full_explanation: { fr: "F", ru: "F" },
+    name: "U",
+    short_explanation: "S",
+    full_explanation: "F",
     recommended_scenario_id: "sc1",
   }])
 );
@@ -456,10 +611,17 @@ fetchQueue.push(
   const signsList = byId["signs-list"];
 
   // 1. startScenario failure renders error + backToList button and recovers cleanly
-  fetchQueue.push(errResp(500));
+  let resolveStart;
+  fetchQueue.push(new Promise((resolve) => { resolveStart = resolve; }));
   const startBtn = scenarioList.querySelectorAll(".primary-btn")[0];
   assert.ok(startBtn, "Expected start button");
   startBtn.click();
+  assert.equal(startBtn.disabled, true, "Start button must disable while pending");
+  startBtn.click();
+  await flush();
+  const startCalls = fetchCalls.filter((c) => c.url.includes("/simulator/start"));
+  assert.equal(startCalls.length, 1, "Double tap must not start two sessions");
+  resolveStart(errResp(500));
   await flush();
 
   assert.equal(simulatorStage.classList.contains("hidden"), false);

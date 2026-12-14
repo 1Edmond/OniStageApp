@@ -32,6 +32,14 @@ CREATE TABLE IF NOT EXISTS simulation_sessions (
     completed INTEGER NOT NULL CHECK (completed IN (0, 1)) DEFAULT 0,
     updated_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS group_cooldowns (
+    chat_hash TEXT PRIMARY KEY,
+    last_alert_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_simulation_sessions_user_updated
+    ON simulation_sessions (user_hash, updated_at);
 """
 
 
@@ -195,6 +203,46 @@ class SQLiteRepository:
             await db.execute(
                 "DELETE FROM users WHERE user_hash = ?",
                 (user_hash,),
+            )
+            await db.commit()
+
+    async def purge_anonymous_sessions(self, older_than_iso: str) -> int:
+        """Delete anonymous simulation sessions last updated before the cutoff."""
+        async with aiosqlite.connect(self._db_path) as db:
+            cursor = await db.execute(
+                """
+                DELETE FROM simulation_sessions
+                WHERE user_hash IS NULL AND updated_at < ?
+                """,
+                (older_than_iso,),
+            )
+            deleted = max(cursor.rowcount or 0, 0)
+            await db.commit()
+        return deleted
+
+    async def get_group_cooldown(self, chat_hash: str) -> str | None:
+        """Return the last alert timestamp for a group chat hash."""
+        async with (
+            aiosqlite.connect(self._db_path) as db,
+            db.execute(
+                "SELECT last_alert_at FROM group_cooldowns WHERE chat_hash = ?",
+                (chat_hash,),
+            ) as cursor,
+        ):
+            row = await cursor.fetchone()
+        return row[0] if row is not None else None
+
+    async def set_group_cooldown(self, chat_hash: str, alerted_at_iso: str) -> None:
+        """Persist the last alert timestamp for a group chat hash."""
+        async with aiosqlite.connect(self._db_path) as db:
+            await db.execute(
+                """
+                INSERT INTO group_cooldowns (chat_hash, last_alert_at)
+                VALUES (?, ?)
+                ON CONFLICT(chat_hash) DO UPDATE SET
+                    last_alert_at = excluded.last_alert_at
+                """,
+                (chat_hash, alerted_at_iso),
             )
             await db.commit()
 

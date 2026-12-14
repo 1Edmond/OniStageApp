@@ -1,7 +1,7 @@
 # Spécification d'architecture — Scam Guard Bot (Écoliers)
 
 **Date :** 2026-12-11  
-**Statut :** Validée en conception, en attente de relecture finale avant planification  
+**Statut :** Implémentée, revue de sécurité et de précision appliquée (2026-12-11)  
 **Langues cibles :** Français (`fr`) et Russe (`ru`)  
 **Plateformes cibles :** Telegram (prioritaire, `aiogram` v3 + Mini App WebApp), MAX (adaptateur prêt sur contrat commun), API REST FastAPI (`/api/v1/`) pour intégration future dans une application mobile.
 
@@ -291,7 +291,7 @@ L'API REST est montée dans le même processus que le bot (`uvicorn` + boucle as
 | `POST /api/v1/analyze` | Analyse un texte à la demande (`AnalyzeRequest` → `AnalyzeResult`), sans stockage | Telegram `initData` (ou clé client future app) |
 
 - **Authentification Mini App (`adapters/http/auth.py`) :** validation cryptographique HMAC-SHA256 du header `X-Telegram-Init-Data` à l'aide du `TELEGRAM_BOT_TOKEN` (conformément à la spécification Telegram WebApp), avec mode configurable pour tests locaux/futur client mobile.
-- **Mini App (`webapp/`) :** HTML/CSS/JS vanilla sans étape de compilation Node.js, adaptatif aux couleurs natives Telegram (`window.Telegram.WebApp.themeParams`), bascule `FR / RU`, et 3 onglets simples : **Simulateur (6 défis)**, **Vérifier un texte**, et **Les 12 signes**.
+- **Mini App (`webapp/`) :** HTML/CSS/JS vanilla sans étape de compilation Node.js, adaptatif aux couleurs natives Telegram (`window.Telegram.WebApp.themeParams`), bascule `FR / RU` synchronisée avec la préférence du bot via `/api/v1/me`, et 4 onglets : **Simulateur (6 défis)**, **Vérifier un texte**, **Les 12 signes**, et **Réglages** (consentement, pause, rappels, suppression des données ; accessible uniquement depuis Telegram car ces routes exigent `initData`).
 
 ---
 

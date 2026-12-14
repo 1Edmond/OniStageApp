@@ -92,11 +92,13 @@ def create_configured_app(
         repo=repo,
         crypto=crypto,
         group_cooldown_seconds=resolved_settings.group_cooldown_seconds,
+        simulation_session_ttl_days=resolved_settings.simulation_session_ttl_days,
     )
     router = EventRouter(
         service=service,
         kb=kb,
         webapp_url=resolved_settings.webapp_public_url,
+        guardrails=guardrails,
     )
 
     adapters: dict[Platform, MessengerAdapter] = {}
@@ -123,6 +125,10 @@ def create_configured_app(
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         await repo.init()
+        try:
+            await service.purge_stale_anonymous_sessions()
+        except Exception:
+            app_logger.exception("stale_sessions_purge_failed")
         try:
             if adapters:
                 for adapter in adapters.values():

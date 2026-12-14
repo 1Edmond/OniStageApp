@@ -30,6 +30,20 @@ _DEFAULT_DATASET_PATH = Path(__file__).parent / "dataset.json"
 _DEFAULT_OUTPUT_PATH = Path(__file__).parent / "model.joblib"
 
 
+def build_pipeline() -> Pipeline:
+    """Build the untrained bilingual TF-IDF + OneVsRest classifier pipeline."""
+    features = FeatureUnion(
+        [
+            ("word", TfidfVectorizer(analyzer="word", ngram_range=(1, 2), min_df=1)),
+            ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=1)),
+        ]
+    )
+    classifier = OneVsRestClassifier(
+        LogisticRegression(max_iter=1000, class_weight="balanced")
+    )
+    return Pipeline([("features", features), ("classifier", classifier)])
+
+
 def _load_dataset(dataset_path: Path) -> tuple[list[str], list[list[str]]]:
     """Load and validate bilingual training examples from a JSON array."""
     raw = json.loads(dataset_path.read_text(encoding="utf-8"))
@@ -67,16 +81,7 @@ def train_and_save_model(
     binarizer = MultiLabelBinarizer(classes=list(ALL_SIGN_IDS))
     y = binarizer.fit_transform(labels)
 
-    features = FeatureUnion(
-        [
-            ("word", TfidfVectorizer(analyzer="word", ngram_range=(1, 2), min_df=1)),
-            ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=1)),
-        ]
-    )
-    classifier = OneVsRestClassifier(
-        LogisticRegression(max_iter=1000, class_weight="balanced")
-    )
-    pipeline = Pipeline([("features", features), ("classifier", classifier)])
+    pipeline = build_pipeline()
     pipeline.fit(texts, y)
 
     dst_path.parent.mkdir(parents=True, exist_ok=True)

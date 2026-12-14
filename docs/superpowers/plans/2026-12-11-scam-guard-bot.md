@@ -1,5 +1,7 @@
 # Scam Guard Bot Implementation Plan
 
+> **Statut (2026-12-11) :** implémenté. Les correctifs de revue (précision des règles, Mini App Telegram en un seul message, authentification et propriété des sessions du simulateur, cooldown de groupe persistant, garde-fous sur le texte dynamique, limitation de débit API, évaluation ML hors-pli, purge TTL des sessions anonymes) sont appliqués et couverts par `pytest`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build a bilingual (French/Russian) messaging bot (Telegram + MAX-ready + Telegram Mini App + FastAPI `/api/v1/`) that helps schoolchildren spot scam signs via silent-by-default message checking and a 6-scenario training simulator backed by a shared 12-sign knowledge base and compliant with Russian 152-ФЗ privacy rules.

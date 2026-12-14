@@ -69,22 +69,38 @@ def _p(regex: str, weight: float) -> _WeightedPattern:
 
 _SIGN_RULES: dict[str, tuple[_WeightedPattern, ...]] = {
     "false_urgency": (
-        _p(r"\b(?:urgent|urgente|immédiatement|tout de suite|au plus vite)\b", 0.60),
-        _p(r"\bvite\b", 0.30),
+        _p(r"\b(?:urgent|urgente|immédiatement|tout de suite|au plus vite)\b", 0.25),
+        _p(r"\bvite\b", 0.20),
+        _p(
+            r"\b(?:urgent|urgente|immédiatement|tout de suite|au plus vite|vite|"
+            r"срочно|немедленно|быстрее|прямо сейчас)\b"
+            r"(?=[\s\S]{0,80}(?:https?://|clique|code|mot de passe|paye|transf[eè]re|"
+            r"перейди|пришли|оплати|скинь|нажми|пароль|блокир))",
+            0.45,
+        ),
         _p(r"\b(?:expire dans|dernière chance|avant blocage)\b", 0.65),
-        _p(r"\bdans \d+\s*min(?:utes?)?\b", 0.30),
+        _p(r"\bdans \d+\s*min(?:utes?)?\b", 0.20),
         _p(r"\b(?:compte|accès)\s+(?:va\s+être|sera)\s+(?:bloqué|suspendu|supprimé)\b", 0.70),
-        _p(r"\b(?:срочно|немедленно)\b", 0.60),
-        _p(r"\b(?:быстрее|прямо сейчас)\b", 0.30),
+        _p(r"\b(?:срочно|немедленно)\b", 0.25),
+        _p(r"\b(?:быстрее|прямо сейчас)\b", 0.20),
         _p(r"\b(?:осталось\s*\d+\s*мин\w*|до блокировки|истекает|последний шанс)\b", 0.65),
         _p(r"\bаккаунт\s+(?:будет\s+)?заблокир\w*", 0.70),
     ),
     "code_or_password_request": (
         _p(r"\bcode\s*(?:sms|pin|de confirmation|de vérification|d'accès|secret)\b", 0.75),
-        _p(r"\b(?:envoie|donne|dis|transmets|partage)\b.{0,30}\b(?:code|mot de passe)\b", 0.75),
-        _p(r"\bmot de passe\b", 0.65),
+        _p(
+            r"\b(?:envoie|donne|dis|transmets|partage|indique|communique)\b"
+            r"[\s\S]{0,30}\b(?:code|mot de passe)\b",
+            0.75,
+        ),
+        _p(
+            r"\bmot de passe\b[\s\S]{0,30}"
+            r"\b(?:envoie|donne|transmets|communique|confirme)\b",
+            0.75,
+        ),
+        _p(r"\bmot de passe\b", 0.20),
         _p(r"\bкод\s+(?:из\s+)?(?:смс|sms|подтверждени\w*|доступа)\b", 0.75),
-        _p(r"\b(?:пришли|скинь|назови|отправь|сообщи|скажи)\b.{0,30}\b(?:код|пароль)\b", 0.75),
+        _p(r"\b(?:пришли|скинь|назови|отправь|сообщи|скажи)\b[\s\S]{0,30}\b(?:код|пароль)\b", 0.75),
         _p(r"\b(?:пароль от|пин-?код|логин и пароль)\b", 0.70),
     ),
     "suspicious_link": (
@@ -96,11 +112,26 @@ _SIGN_RULES: dict[str, tuple[_WeightedPattern, ...]] = {
         _p(r"\b(?:перейди|зайди)\s+по\s+ссылке\s+https?://", 0.30),
     ),
     "unrealistic_reward": (
-        _p(r"\b(?:félicitations|bravo)\b.{0,40}\b(?:gagné|cadeau|prix|bonus|robux|skins?)\b", 0.75),
-        _p(r"\b(?:tu as|vous avez)\s+gagné\b", 0.70),
+        _p(
+            r"\b(?:félicitations|bravo)\b[\s\S]{0,60}\b(?:gagné|gagne)\b"
+            r"[\s\S]{0,80}\b(?:prix|cadeau|bonus|robux|skins?|gemmes?|diamants?|"
+            r"argent|euros?|roubles?|iphone|console|abonnement)\b",
+            0.75,
+        ),
+        _p(
+            r"\b(?:tu as|vous avez)\s+gagné\b[\s\S]{0,60}"
+            r"\b(?:gratuit|cadeau|bonus|robux|skins?|gemmes?|diamants?|argent|"
+            r"euros?|roubles?|iphone|console|abonnement)\b",
+            0.70,
+        ),
         _p(r"\b(?:\d+\s*)?(?:robux|v-?bucks|gemmes?|diamants?|skins?)\s+gratuits?\b", 0.75),
-        _p(r"\b(?:вы|ты)\s+выиграл\w*\b", 0.70),
-        _p(r"\bпоздравля\w*.{0,40}\b(?:выигр\w*|приз\w*|подар\w*)\b", 0.75),
+        _p(
+            r"\b(?:вы|ты)\s+выиграл\w*\b[\s\S]{0,60}"
+            r"\b(?:приз|подар\w*|деньг\w*|рубл\w*|бесплатн\w*|скин\w*|гем\w*|"
+            r"робукс\w*|кристалл\w*|айфон|консол\w*)\b",
+            0.70,
+        ),
+        _p(r"\bпоздравля\w*[\s\S]{0,40}\b(?:выигр\w*|приз\w*|подар\w*)\b", 0.75),
         _p(r"\bбесплатн\w*\s+(?:скин\w*|гем\w*|робукс\w*|кристалл\w*|подар\w*)\b", 0.75),
     ),
     "authority_impersonation": (

@@ -29,6 +29,12 @@ messages:
   menu_ready:
     fr: "Menu principal prêt. Envoie un message à analyser ou choisis une action ci-dessous."
     ru: "Главное меню готово. Отправь сообщение для проверки или выбери действие ниже."
+  group_activation_notice:
+    fr: "Dans un groupe, je reste prudent : chaque participant doit d'abord activer la vérification en message privé avec /start. Je ne collecte ni ne conserve aucun texte de message."
+    ru: "В группе я работаю осторожно: каждому участнику нужно сначала включить проверку в личном чате командой /start. Я не собираю и не храню тексты сообщений."
+  help_text:
+    fr: "Scam Guard t'aide à repérer les signes de manipulation sans jamais affirmer qu'un message est une arnaque.\n\n/start — activer la vérification et choisir la langue\n/train — lancer un scénario d'entraînement\n/signs — consulter les 12 signes\n/settings — gérer la pause, les rappels et tes données\n/help — afficher cette aide\n\nTu peux aussi m'envoyer ou me transférer un message : je reste silencieux si aucun signe n'est détecté."
+    ru: "Scam Guard помогает замечать признаки манипуляции и никогда не утверждает, что сообщение — мошенничество.\n\n/start — включить проверку и выбрать язык\n/train — запустить учебный сценарий\n/signs — посмотреть 12 признаков\n/settings — пауза, напоминания и твои данные\n/help — показать эту справку\n\nМожно также переслать мне сообщение: если признаков нет, я останусь тихим."
   alert_header:
     fr: "⚠️ J'ai repéré {count} signe(s) qui méritent ton attention :"
     ru: "⚠️ Обнаружено признаков, на которые стоит обратить внимание: {count}."

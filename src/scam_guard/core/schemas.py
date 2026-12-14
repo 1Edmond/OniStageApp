@@ -17,6 +17,16 @@ class ScamSign(BaseModel):
     recommended_scenario_id: str = Field(min_length=1)
 
 
+class ScamSignView(BaseModel):
+    """Localized scam sign rendered by API clients such as the Mini App."""
+
+    id: str
+    name: str
+    short_explanation: str
+    full_explanation: str
+    recommended_scenario_id: str
+
+
 class DetectedSign(BaseModel):
     """Localized scam sign surfaced by the detection pipeline."""
 
@@ -128,3 +138,12 @@ class UserPreferences(BaseModel):
     consent_given: bool = False
     paused: bool = False
     reminders_enabled: bool = False
+
+
+class UserSettingsView(BaseModel):
+    """User preferences exposed to the Telegram Mini App without pseudonymized identifiers."""
+
+    lang: Language
+    consent_given: bool
+    paused: bool
+    reminders_enabled: bool

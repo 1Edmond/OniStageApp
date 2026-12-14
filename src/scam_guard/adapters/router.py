@@ -4,6 +4,7 @@ import logging
 from typing import cast
 
 from scam_guard.adapters.base import IncomingEvent, InlineButton, OutgoingReply
+from scam_guard.core.detection.guardrails import GuardrailFilter
 from scam_guard.core.knowledge.loader import KnowledgeBase
 from scam_guard.core.schemas import Language, SimulationProgress, UserPreferences
 from scam_guard.core.service import ScamGuardService
@@ -22,10 +23,12 @@ class EventRouter:
         service: ScamGuardService,
         kb: KnowledgeBase,
         webapp_url: str | None = None,
+        guardrails: GuardrailFilter | None = None,
     ) -> None:
         self._service = service
         self._kb = kb
         self._webapp_url = webapp_url
+        self._guardrails = guardrails or GuardrailFilter()
         self._menu_actions = self._build_menu_text_map()
 
     @property
@@ -61,6 +64,13 @@ class EventRouter:
 
     async def _handle_command(self, event: IncomingEvent) -> OutgoingReply | None:
         cmd = (event.command or "").lower()
+        if event.is_group and cmd in ("start", "help"):
+            user = await self._service.get_or_create_user(event.platform, event.raw_user_id)
+            text = self._kb.t("group_activation_notice", user.lang)
+            if cmd == "help":
+                text = f"{text}\n\n{self._kb.t('help_text', user.lang)}"
+            return OutgoingReply(text=text)
+
         if cmd == "start":
             arg = (event.deep_link_arg or "").strip().lower()
             if arg in ("fr", "ru"):
@@ -84,6 +94,8 @@ class EventRouter:
             )
 
         user = await self._service.get_or_create_user(event.platform, event.raw_user_id)
+        if cmd == "help":
+            return OutgoingReply(text=self._kb.t("help_text", user.lang))
         if cmd in ("train", "sim"):
             return await self._build_scenario_list_reply(user.lang)
         if cmd == "signs":
@@ -92,7 +104,7 @@ class EventRouter:
             return self._build_settings_reply(user, edit_message=False)
         if cmd == "menu":
             return self._build_main_menu_reply(
-                self._kb.t("menu_ready", user.lang), user.lang, event.platform
+                self._kb.t("menu_ready", user.lang), user.lang, event.platform, event.is_group
             )
         return None
 
@@ -121,7 +133,10 @@ class EventRouter:
         if data == "consent:accept":
             user = await self._service.grant_consent(user.user_hash)
             return self._build_main_menu_reply(
-                self._kb.t("consent_saved", user.lang), user.lang, event.platform
+                self._kb.t("consent_saved", user.lang),
+                user.lang,
+                event.platform,
+                event.is_group,
             )
 
         if data.startswith("details:"):
@@ -147,7 +162,9 @@ class EventRouter:
                 return None
             session_id, choice_id = rest.split(":", 1)
             try:
-                progress = await self._service.answer_simulation(session_id, choice_id)
+                progress = await self._service.answer_simulation(
+                    session_id, choice_id, user_hash=user.user_hash
+                )
             except SimulatorError:
                 logger.warning("invalid_sim_answer")
                 return None
@@ -198,7 +215,10 @@ class EventRouter:
             return OutgoingReply(text=self._kb.t("data_deleted", lang), edit_message=True)
         if action == "back":
             return self._build_main_menu_reply(
-                self._kb.t("menu_ready", user.lang), user.lang, event.platform
+                self._kb.t("menu_ready", user.lang),
+                user.lang,
+                event.platform,
+                event.is_group,
             )
         return None
 
@@ -256,17 +276,20 @@ class EventRouter:
         text: str,
         lang: Language,
         platform: str,
+        is_group: bool = False,
     ) -> OutgoingReply:
         keyboard = [
             [self._kb.t("menu_train", lang), self._kb.t("menu_signs", lang)],
             [self._kb.t("menu_settings", lang)],
         ]
-        buttons: list[list[InlineButton]] = []
-        if self._webapp_url and platform == "telegram":
-            buttons.append(
-                [InlineButton(text=self._kb.t("menu_miniapp", lang), web_app_url=self._webapp_url)]
-            )
-        return OutgoingReply(text=text, buttons=buttons, keyboard_buttons=keyboard)
+        keyboard_web_app: tuple[str, str] | None = None
+        if self._webapp_url and platform == "telegram" and not is_group:
+            keyboard_web_app = (self._kb.t("menu_miniapp", lang), self._webapp_url)
+        return OutgoingReply(
+            text=text,
+            keyboard_buttons=keyboard,
+            keyboard_web_app=keyboard_web_app,
+        )
 
     def _build_details_reply(self, indices_csv: str, lang: Language) -> OutgoingReply | None:
         all_signs = self._kb.list_signs()
@@ -285,8 +308,14 @@ class EventRouter:
             return None
 
         blocks = [f"• {sign.name[lang]}\n{sign.full_explanation[lang]}" for sign in selected]
+        raw_text = "\n\n".join(blocks)
+        text = self._guardrails.validate_and_sanitize(
+            raw_text,
+            self._kb.t("alert_fallback_safe", lang),
+            lang,
+        )
         return OutgoingReply(
-            text="\n\n".join(blocks),
+            text=text,
             buttons=[
                 [
                     InlineButton(

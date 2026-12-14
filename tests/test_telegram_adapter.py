@@ -299,11 +299,11 @@ async def test_router_language_picker_unconsented_silence_and_webapp_button(tmp_
     assert kb.t("menu_train", "ru") in flat_kb
     assert kb.t("menu_signs", "ru") in flat_kb
     assert kb.t("menu_settings", "ru") in flat_kb
-    assert any(
-        b.web_app_url == "https://example.test/app"
-        for row in consent_reply.buttons
-        for b in row
+    assert consent_reply.keyboard_web_app == (
+        kb.t("menu_miniapp", "ru"),
+        "https://example.test/app",
     )
+    assert consent_reply.buttons == []
 
 
 @pytest.mark.asyncio

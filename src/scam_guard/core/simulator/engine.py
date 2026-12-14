@@ -71,10 +71,21 @@ class SimulatorEngine:
             current_step=self._build_step_view(scenario, 0, lang),
         )
 
-    async def submit_answer(self, session_id: str, choice_id: str) -> SimulationProgress:
+    async def submit_answer(
+        self,
+        session_id: str,
+        choice_id: str,
+        user_hash: str | None = None,
+    ) -> SimulationProgress:
         """Apply a user choice to an active simulation session and advance state."""
         record = await self._repo.get_simulation_session(session_id)
         if record is None:
+            raise SimulatorError(f"Unknown session: {session_id}")
+        if (
+            record.user_hash is not None
+            and user_hash is not None
+            and record.user_hash != user_hash
+        ):
             raise SimulatorError(f"Unknown session: {session_id}")
         if record.completed:
             raise SimulatorError(f"Session is already completed: {session_id}")
@@ -104,7 +115,7 @@ class SimulatorEngine:
         is_completed = next_step >= len(scenario.steps)
         updated = SimulationSessionRecord(
             session_id=record.session_id,
-            user_hash=record.user_hash,
+            user_hash=record.user_hash if record.user_hash is not None else user_hash,
             scenario_id=record.scenario_id,
             lang=record.lang,
             current_step=next_step,

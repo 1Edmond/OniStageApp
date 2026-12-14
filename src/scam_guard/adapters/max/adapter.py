@@ -69,6 +69,9 @@ class MaxAdapter:
                 [InlineButton(text=label, callback_data=label) for label in row]
                 for row in reply.keyboard_buttons
             ]
+            if reply.keyboard_web_app is not None:
+                text, url = reply.keyboard_web_app
+                buttons.append([InlineButton(text=text, web_app_url=url)])
         await self._client.send_message(
             chat_id=raw_chat_id,
             text=reply.text,
@@ -96,6 +99,7 @@ class MaxAdapter:
 
     async def _poll_loop(self) -> None:
         marker: int | None = None
+        error_backoff = 1.0
         while self._running:
             try:
                 updates, next_marker = await self._client.get_updates(marker=marker)
@@ -103,16 +107,19 @@ class MaxAdapter:
                     marker = next_marker
                 for update in updates:
                     await self.process_update(update)
+                error_backoff = 1.0
                 if not updates:
-                    await asyncio.sleep(0.05)
+                    await asyncio.sleep(0.5)
             except asyncio.CancelledError:
                 raise
             except httpx.HTTPError:
                 logger.warning("max_polling_http_error")
-                await asyncio.sleep(0.1)
+                await asyncio.sleep(error_backoff)
+                error_backoff = min(error_backoff * 2, 30.0)
             except (ValueError, KeyError, TypeError):
                 logger.warning("max_polling_update_error")
-                await asyncio.sleep(0.1)
+                await asyncio.sleep(error_backoff)
+                error_backoff = min(error_backoff * 2, 30.0)
 
     def _update_to_event(self, raw_update: dict[str, Any]) -> IncomingEvent | None:
         update_type = raw_update.get("update_type")

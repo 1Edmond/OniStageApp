@@ -31,6 +31,10 @@ class ReminderScheduler:
     async def run_once(self, now: datetime | None = None) -> int:
         """Deliver reminders to all currently due opted-in users and return sent count."""
         current_now = now if now is not None else datetime.now(UTC)
+        try:
+            await self._service.purge_stale_anonymous_sessions(current_now)
+        except Exception:
+            logger.exception("stale_sessions_purge_failed")
         cutoff = (current_now - timedelta(days=7)).isoformat()
         due = await self._service.list_due_reminders(cutoff)
 

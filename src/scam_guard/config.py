@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     detection_threshold: float = Field(default=0.55, ge=0.1, le=0.95)
     ml_model_path: Path = Field(default=Path("src/scam_guard/core/detection/model.joblib"))
     group_cooldown_seconds: int = Field(default=60, ge=0)
+    simulation_session_ttl_days: int = Field(default=7, ge=1, le=90)
+    api_rate_limit_per_minute: int = Field(default=600, ge=1, le=10000)
 
     llm_enabled: bool = Field(default=False)
     llm_base_url: str = Field(default="http://localhost:11434/v1")

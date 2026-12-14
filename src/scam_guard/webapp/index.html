@@ -14,48 +14,55 @@
           <h1 id="app-title">Scam Guard</h1>
           <p id="app-subtitle" class="subtitle"></p>
         </div>
-        <div class="lang-switch" role="group" aria-label="Language">
+        <div class="lang-switch" role="group" aria-label="Langue / Язык">
           <button type="button" class="lang-btn" data-lang="fr">FR</button>
           <button type="button" class="lang-btn" data-lang="ru">RU</button>
         </div>
       </header>
 
-      <nav class="tab-bar" role="tablist">
-        <button type="button" class="tab-btn active" data-tab="simulator" role="tab" aria-selected="true">
+      <nav class="tab-bar" role="tablist" aria-label="Sections">
+        <button type="button" id="tab-simulator" class="tab-btn active" data-tab="simulator" role="tab" aria-selected="true" aria-controls="panel-simulator">
           <span id="tab-label-simulator">Simulateur (6 défis)</span>
         </button>
-        <button type="button" class="tab-btn" data-tab="analyze" role="tab" aria-selected="false">
+        <button type="button" id="tab-analyze" class="tab-btn" data-tab="analyze" role="tab" aria-selected="false" aria-controls="panel-analyze">
           <span id="tab-label-analyze">Vérifier un texte</span>
         </button>
-        <button type="button" class="tab-btn" data-tab="signs" role="tab" aria-selected="false">
+        <button type="button" id="tab-signs" class="tab-btn" data-tab="signs" role="tab" aria-selected="false" aria-controls="panel-signs">
           <span id="tab-label-signs">Les 12 signes</span>
+        </button>
+        <button type="button" id="tab-settings" class="tab-btn" data-tab="settings" role="tab" aria-selected="false" aria-controls="panel-settings">
+          <span id="tab-label-settings">Réglages</span>
         </button>
       </nav>
 
       <main class="app-main">
-        <section id="panel-simulator" class="tab-panel active" role="tabpanel">
+        <section id="panel-simulator" class="tab-panel active" role="tabpanel" aria-labelledby="tab-simulator">
           <div id="simulator-intro" class="info-banner"></div>
           <div id="scenario-list" class="card-grid"></div>
-          <div id="simulator-stage" class="stage-card hidden"></div>
+          <div id="simulator-stage" class="stage-card hidden" aria-live="polite"></div>
         </section>
 
-        <section id="panel-analyze" class="tab-panel" role="tabpanel" hidden>
+        <section id="panel-analyze" class="tab-panel" role="tabpanel" aria-labelledby="tab-analyze" hidden>
           <div class="card">
             <h2 id="analyze-heading"></h2>
             <p id="analyze-hint" class="muted"></p>
-            <textarea id="analyze-input" rows="5" maxlength="10000"></textarea>
+            <textarea id="analyze-input" rows="5" maxlength="10000" aria-describedby="analyze-hint analyze-privacy"></textarea>
             <div class="actions-row">
               <button type="button" id="analyze-submit" class="primary-btn"></button>
               <button type="button" id="analyze-clear" class="secondary-btn"></button>
             </div>
             <p id="analyze-privacy" class="privacy-note"></p>
           </div>
-          <div id="analyze-result" class="result-container hidden"></div>
+          <div id="analyze-result" class="result-container hidden" aria-live="polite" aria-atomic="false"></div>
         </section>
 
-        <section id="panel-signs" class="tab-panel" role="tabpanel" hidden>
+        <section id="panel-signs" class="tab-panel" role="tabpanel" aria-labelledby="tab-signs" hidden>
           <div id="signs-intro" class="info-banner"></div>
           <div id="signs-list" class="card-grid"></div>
+        </section>
+
+        <section id="panel-settings" class="tab-panel" role="tabpanel" aria-labelledby="tab-settings" hidden>
+          <div id="settings-content" class="card-grid" aria-live="polite"></div>
         </section>
       </main>
     </div>

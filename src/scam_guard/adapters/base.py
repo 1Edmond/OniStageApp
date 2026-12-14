@@ -35,6 +35,7 @@ class OutgoingReply(BaseModel):
     text: str
     buttons: list[list[InlineButton]] = Field(default_factory=list)
     keyboard_buttons: list[list[str]] = Field(default_factory=list)
+    keyboard_web_app: tuple[str, str] | None = None
     parse_mode: str | None = None
     edit_message: bool = False
 

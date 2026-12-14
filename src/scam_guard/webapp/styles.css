@@ -28,7 +28,7 @@ body {
 .app-shell {
   max-width: 760px;
   margin: 0 auto;
-  padding: 16px 14px 36px;
+  padding: 16px 14px calc(36px + env(safe-area-inset-bottom));
 }
 
 .app-header {
@@ -67,7 +67,9 @@ body {
   color: var(--text-color);
   font-weight: 600;
   font-size: 0.82rem;
-  padding: 6px 10px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 12px;
   border-radius: 7px;
   cursor: pointer;
 }
@@ -79,15 +81,25 @@ body {
 
 .tab-bar {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 8px;
   margin-bottom: 16px;
+}
+
+@media (min-width: 560px) {
+  .tab-bar {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .tab-btn {
   border: 1px solid var(--border-color);
   background: var(--card-bg);
   color: var(--text-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
   padding: 10px 8px;
   border-radius: 12px;
   font-size: 0.85rem;
@@ -183,11 +195,18 @@ textarea:focus {
 .secondary-btn,
 .choice-btn {
   border-radius: 11px;
+  min-height: 44px;
   padding: 10px 14px;
   font: inherit;
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
+}
+
+button:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--btn-bg);
+  outline-offset: 2px;
 }
 
 .primary-btn {
@@ -278,6 +297,52 @@ textarea:focus {
   color: var(--hint-color);
 }
 
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.settings-text {
+  flex: 1 1 220px;
+}
+
+.settings-text h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+
+.settings-text .muted {
+  margin: 0;
+}
+
+.danger-btn {
+  border: 1px solid #b91c1c;
+  background: transparent;
+  color: #b91c1c;
+  border-radius: 11px;
+  min-height: 44px;
+  padding: 10px 14px;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.danger-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .hidden {
   display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }

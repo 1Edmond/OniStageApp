@@ -57,12 +57,15 @@ def _build_inline_markup(reply: OutgoingReply) -> InlineKeyboardMarkup | None:
 
 
 def _build_reply_keyboard(reply: OutgoingReply) -> ReplyKeyboardMarkup | None:
-    if not reply.keyboard_buttons:
+    if not reply.keyboard_buttons and reply.keyboard_web_app is None:
         return None
     keyboard = [
         [KeyboardButton(text=label) for label in row]
         for row in reply.keyboard_buttons
     ]
+    if reply.keyboard_web_app is not None:
+        text, url = reply.keyboard_web_app
+        keyboard.append([KeyboardButton(text=text, web_app=WebAppInfo(url=url))])
     return ReplyKeyboardMarkup(keyboard=keyboard, resize_keyboard=True)
 
 
@@ -102,26 +105,14 @@ class TelegramAdapter:
             await session.close()
 
     async def send_reply(self, raw_chat_id: str, reply: OutgoingReply) -> None:
-        """Render an OutgoingReply to Telegram inline and/or reply keyboards."""
+        """Render an OutgoingReply as a single Telegram message."""
         chat_id = _normalize_chat_id(raw_chat_id)
         inline_markup = _build_inline_markup(reply)
         reply_keyboard = _build_reply_keyboard(reply)
 
         if reply_keyboard is not None and inline_markup is not None:
-            await self._bot.send_message(
-                chat_id=chat_id,
-                text=reply.text,
-                reply_markup=reply_keyboard,
-                parse_mode=reply.parse_mode,
-            )
-            await self._bot.send_message(
-                chat_id=chat_id,
-                text=reply.buttons[0][0].text,
-                reply_markup=inline_markup,
-            )
-            return
-
-        markup = inline_markup if inline_markup is not None else reply_keyboard
+            logger.warning("telegram_inline_buttons_ignored_when_reply_keyboard_present")
+        markup = reply_keyboard if reply_keyboard is not None else inline_markup
         await self._bot.send_message(
             chat_id=chat_id,
             text=reply.text,
